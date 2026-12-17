@@ -2,6 +2,10 @@
 
 Start in the repository root with `bash verify.sh`. The checks use Python assertions, exact integer arithmetic and finite-state certificates. The default run verifies the two unrestricted bounds without the separate exclusion search for the regional optimum. The latter is a computer-assisted exhaustion.
 
+## Checking the compact policy by hand
+
+The [hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 3 uses its own short remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
+
 ## What each check establishes
 
 | Question | Entry point | What to inspect |

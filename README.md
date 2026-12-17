@@ -1,6 +1,6 @@
 # Online storage allocation with three block sizes
 
-**[Read the manuscript](papers/three_sizes.pdf)** · [LaTeX source and build instructions](manuscript/) · [Verification guide](docs/verification.md)
+**[Read the manuscript](papers/three_sizes.pdf)** · [Hand proofs](papers/by_hand.pdf) · [LaTeX source and build instructions](manuscript/) · [Verification guide](docs/verification.md)
 
 How much memory must an allocator reserve if live blocks occupy at most $M$ positions, each request needs one, two or three consecutive positions, and no block can move?
 
@@ -15,11 +15,24 @@ Here $N(M)$ is the least sufficient arena width and $\rho=\lim_{M\to\infty}N(M)/
 
 The sharp factor is $7/4$ when arrivals are ordered by size and smaller blocks remain live during each larger-size stage. Even one extra round of releases between pair batches raises the lower bound to $482/275$. In both cases an offline allocator can fit each trace into its peak. The paper uses this separation to study the effect of adaptive releases, then builds an unrestricted allocator from three complementary local policies.
 
+## What can be proved by hand?
+
+The [standalone proof](papers/by_hand.pdf) gives the sharp staged factor, and for arbitrary order proves
+
+$$
+\max\{M,M+\lceil(3M-1)/4\rceil-2\}\le N(M)\le \lfloor(9M-4)/5\rfloor.
+$$
+
+Sections 2–3 give the unrestricted construction. The 17-position cell accepts units and pairs below load 10 and triples below load 9. The proof counts the positions forced by a blocked request. Three such cells and a dedicated triple give equal thresholds 30 in width 54. Corollary 6 proves that the cell itself has minimum width for its profile. The proof uses a separate remainder table for finite budgets. The staged tables and the cell were originally found by search. The proofs in this note can be checked without software.
+
+The tighter unrestricted interval above and the four-batch separation still use computer-assisted arguments.
+
 ## What is established
 
 | Model | Result | Supplementary detail |
 | --- | --- | --- |
-| Three ordered stages | Exact leading factor $7/4$. The offline optimum equals the peak. | [Hand proof, pp. 1–9](papers/allocation_hand_proof.pdf) |
+| Three ordered stages | Exact leading factor $7/4$. The offline optimum equals the peak. | [Section 4 and Appendix A](papers/by_hand.pdf) |
+| Arbitrary order, hand proof | Lower factor $7/4$ and upper factor $9/5$ | [Full hand argument](papers/by_hand.pdf) |
 | Sizes up to $h$ | Weighted extension for every $h\ge 3\cdot 2^k$ | [Hand proof, pp. 10–13](papers/allocation_hand_proof.pdf), two levels of precision |
 | Fixed permitted starts, every free choice safe | Exact width $\lceil(11M-14)/6\rceil$, with $N_{\rm fixed}(1)=1$ and $N_{\rm fixed}(4)=6$ | [Hand proof, pp. 16–18](papers/allocation_hand_proof.pdf) |
 | One additional release round between pair batches | Lower bound $482/275>7/4$. Sharp for the numerical test in that paper | [Four-batch certificate](papers/allocation_four_batches.pdf) |

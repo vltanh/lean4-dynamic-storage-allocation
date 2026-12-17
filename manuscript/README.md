@@ -15,6 +15,10 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build three_sizes.t
 
 Alternatively, run `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build three_sizes.tex` three times. Review `build/three_sizes.pdf` and the log for unresolved references. To replace the checked-in copy after reviewing it, copy the PDF into `../papers/` and refresh its entry in `../SHA256SUMS`. TeX distribution versions can affect the PDF bytes.
 
+## Standalone hand proof
+
+[by_hand.pdf](../papers/by_hand.pdf) can be read independently. [by_hand.tex](by_hand.tex) includes [cell.tex](cell.tex) for the three insertion arguments, [compose.tex](compose.tex) for all finite budgets, and the staged proof and tables shared with the manuscript. Build it with the same LaTeX command using by_hand.tex as the input. The proof has no dependency on Python, solver outputs, external data files or generated measurement tables.
+
 ## Evidence
 
 - Sections 1 and 2 introduce the model and the sharp staged estimate. [staged.tex](staged.tex) and [tables.tex](tables.tex) contain the survivor and planner witnesses. [check_tables.py](check_tables.py) compares the printed data with the proof inputs, including an independent computation of the splice maxima.
