@@ -36,15 +36,23 @@ $$
 
 The earlier papers preserve intermediate results and their proofs. The five-batch paper supersedes both unrestricted endpoints.
 
+## A C pool for bounded workloads
+
+[Pages 23–26 of the hand proof](papers/allocation_hand_proof.pdf) compare the compact $9/5$ policy with address-ordered first-fit. [The C11 implementation](systems/README.md) uses caller-provided memory and has bounded search depth. A separate implementation of the $295/164$ policy is available in Python.
+
+For 2,700 live granules of 64 bytes each, the C pool needs **314,152 bytes** including its private state and all policy tables. First-fit needs **326,400 bytes of payload** on a constructed sequence. The paper gives a positive difference for every supported peak from 256 through 122,910 at granule sizes of at least 64 bytes on the measured ABI.
+
+First-fit needed only the peak on two recorded SQLite traces. The small-allocation overlay ran about 16% slower on the prepared-statement workload. The evidence supports worst-case provisioning for a dedicated pool. We have no evidence of a general SQLite performance gain or a kernel deployment.
+
 ## Reproduce the results
 
-Use Linux with Python 3.10+, NumPy, Bash, GNU coreutils, gzip and g++ with C++17 support. Leave Python and C++ assertions enabled.
+Use Linux with Python 3.10+, NumPy, Bash, GNU coreutils, gzip, a C11 compiler with POSIX threads and g++ with C++17 support. Leave Python and C++ assertions enabled.
 
 ```sh
 bash verify.sh
 ```
 
-The default run checks artifact hashes, the staged tables and allocator, both unrestricted certificates, the region strategies, the balancing identities and coverage of the regional case index. It does **not** solve the regional safety games again. For the separate, more expensive regional optimality claim, use one of the following commands.
+The default run checks the C pool, the recorded trace widths, artifact hashes, the staged tables and allocator, both unrestricted certificates, the region strategies, the balancing identities and coverage of the regional case index. It does **not** solve the regional safety games again. For the separate, more expensive regional optimality claim, use one of the following commands.
 
 ```sh
 # Consolidated search, one worker by default
@@ -73,7 +81,7 @@ pool.free(y)
 pool.free(z)
 ```
 
-For the simpler $9/5$ policy see the [C++ implementation](research/hand_proof/pool.hpp). These are reference implementations. The space model excludes metadata. No kernel performance or production deployment claim is made.
+For the $9/5$ policy see the [C API and SQLite experiment](systems/README.md) and the [C++ reference implementation](research/hand_proof/pool.hpp). The theoretical arena bound excludes metadata. The systems comparison accounts for it separately.
 
 ## Context and status
 

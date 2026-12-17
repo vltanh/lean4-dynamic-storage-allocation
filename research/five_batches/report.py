@@ -80,7 +80,7 @@ p('Here ρ is the limit of N(M)/M. The new interval has width 0.046051941. The r
 sec('Finite budgets')
 eq('2,750,548 N(M)  ≥  4,820,964 M  −  6,271,287',12.6)
 eq('N(M)  ≤  ⌊(295 M − 193) / 164⌋       for M ≥ 2',12.6)
-p('For example, the supplied allocator uses 1,797 positions at M = 1,000 and 17,986 at M = 10,000. The latter saves 14 positions relative to 9M/5. These are space guarantees for live blocks. They exclude metadata and say nothing about runtime on a particular operating system.')
+p('For example, the supplied allocator uses 1,797 positions at M = 1,000 and 17,986 at M = 10,000. The latter saves 14 positions relative to 9M/5. These widths exclude metadata. For the smaller policy tables of the 9/5 construction, see the companion hand proof, pages 23–26, including byte costs, a first-fit comparison and a SQLite experiment.')
 sec('What changed')
 p('<b>Upper.</b> Three different regional strategies complement one another exactly. They give a repeatable unit of 295 positions. The construction answers arbitrary insertions and releases, with no restriction on the order of block sizes.')
 p('<b>Lower.</b> The adversary makes the allocator refill with pairs three times. The proof tracks how a particular placement constrains the next response. It combines a lower bound on difficult binary patterns with a quantified allowance for all other patterns.',10.9,15,0)

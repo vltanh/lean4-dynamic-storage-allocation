@@ -12,6 +12,7 @@ Read [the three-stage paper](../../papers/allocation_hand_proof.pdf). This packa
 | Source and priority assessment | 14–15 | Linked references in the paper |
 | Exact optimum for universal choice among fixed permitted starts | 16–18 | fixed.py |
 | Unrestricted deterministic upper floor(9M/5) with known peak | 19–22 | arbitrary.py, verify_masks.py |
+| First-fit witness, C pool, metadata and SQLite workloads | 23–26 | [systems](../../systems/README.md) |
 
 The staged model permits arbitrary same-size reuse and arbitrary frees between stages. Earlier sizes stay live between the first and last allocations of the current size. All live blocks are immovable and unsplittable. Lifetimes are hidden. The [five-batch paper](../../papers/allocation_five_batches.pdf) improves both unrestricted bounds.
 
@@ -34,7 +35,7 @@ python3 weighted.py --small --build
 python3 weighted.py --build
 ```
 
-The optional report.py uses ReportLab, Lato and DejaVu. Adapt the font paths at its top for another system. It reads staged.log and the printed table inputs, and writes the PDF to the repository’s papers directory.
+The optional report.py uses ReportLab, Lato and DejaVu. Adapt the font paths at its top for another system. It reads staged.log, the printed table inputs and the measurements in systems/results, and writes the PDF to the repository’s papers directory.
 
 ## Using the code
 
@@ -52,4 +53,4 @@ int main() {
 }
 ```
 
-The policy must outlive the pool. Supply backing storage for the returned indices, serialize updates and free each valid handle exactly once. The prototype accepts integer budgets from 1 to 1,000,000,000 subject to available memory. Metadata and handles are outside arena-width accounting. No production kernel integration or throughput comparison was performed.
+The policy must outlive the pool. Supply backing storage for the returned indices, serialize updates and free each valid handle exactly once. The prototype accepts integer budgets from 1 to 1,000,000,000 subject to available memory. Metadata and handles are outside arena-width accounting. For a separate C implementation, trace replay and a SQLite overlay, see [the systems experiment](../../systems/README.md).

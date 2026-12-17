@@ -35,7 +35,7 @@ def start(page,tag,title):
  assert fm.stringWidth(title,'SB',20.4)<wid,title
  Y=117
  label(X,762,'The cost of three-stage storage allocation','L',9,gray)
- label(R,762,f'{page}    /    22','B',9,green,'right')
+ label(R,762,f'{page}    /    26','B',9,green,'right')
  line(X,745,R)
 def end():
  print(C.getPageNumber(),'ends',round(Y))
@@ -94,7 +94,7 @@ eq('max{M, M + ⌈(3M − 1)/4⌉ − 2}  ≤  B(M)  ≤  ⌊7M/4⌋ + 1',13.1)
 p('The lower bound uses only three batches and two deletion rounds. The upper bound plans pair slots once, then protects enough space against every later choice of survivors. Pages 2–8 give a finite case proof. The small tables are printed in full. They were found with computational help. Their verification needs only arithmetic.')
 sec('What changes if the assumptions change?')
 table([['Setting','Conclusion','Evidence'],['Ordered, peak unknown','7M/4 + O(√M) at every prefix','Hand proof, p. 9'],['Ordered, offline','Exactly the peak','Hand proof, p. 8'],['All orders, sizes 1–3','7/4 ≤ limiting ratio ≤ 9/5','Hand proofs, pp. 3, 19–22'],['All orders, maximum 3 · 2ᵏ','Stronger lower bounds for all k ≥ 0','Pages 10–13']],[157,211,152],22,10)
-p('Pages 16–18 also determine the exact optimum when every free permitted start must be safe. Pages 19–22 give a hand-checkable proof for the earlier adaptive construction. The five-batch paper improves both unrestricted bounds. No throughput or kernel deployment claim follows from an arena-width theorem.',10.5,14.2)
+p('Pages 16–18 also determine the exact optimum when every free permitted start must be safe. Pages 19–22 give a hand-checkable proof for the earlier adaptive construction. The five-batch paper improves both unrestricted bounds. Pages 23–26 compare a C implementation with first-fit, account for metadata and report two SQLite workloads.',10.5,14.2)
 p('<b>Priority.</b> The classical game appears in Robson (1971). Li, Leong and Quek (2004) report the online range [5/3, 23/12]. The priority assessment on pages 14–15 distinguishes the original game from this precise staged restriction.',10.5,14.2,0,gray)
 end()
 
@@ -411,4 +411,7 @@ p('Three cells and one dedicated triple have width 54 and combined thresholds (3
 p('Without a forecast, open a group whenever the running peak exceeds the total group budget. This gives 54⌈M/30⌉ at every prefix.',10.55,13.7,6)
 p('A per-size list of eligible cells and bounded local searches give constant worst-case update work after initialization in a word RAM. The earlier implementation encodes the allowed starts and the 27 forbidden sets in 28 shared 64-bit words. Per-cell state and handles are additional. The five-batch paper proves that neither endpoint of this interval is tight.',10.65,14.1,0,gray)
 end()
+import sys
+import systems_pages
+systems_pages.render(sys.modules[__name__])
 C.save()

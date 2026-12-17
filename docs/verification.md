@@ -17,6 +17,10 @@ Start in the repository root with `bash verify.sh`. The checks use Python assert
 
 The gap recurrence in the last two papers is implemented by identical copies of `machine.py`. The main script checks that they agree. Each directory can therefore use ordinary local imports. The SHA-256 manifest covers the papers and data inputs. Search heuristics and recorded logs are unnecessary to check the unrestricted bounds.
 
+## C implementation and case study
+
+The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. The capacity and byte comparisons follow from pages 23–24 of the hand proof.
+
 ## Regional optimality
 
 [The search driver](../research/five_batches/regional.py) first enumerates binary layouts up to width 23. It leaves 608 candidate profiles, 413 after dominance and 201 after padding. In the [case index](../research/five_batches/case_index.tsv) each candidate is matched to a tested profile at the same width with equal or weaker obligations. There are 194 distinct checks. If a weaker profile cannot be served, the stronger profile cannot be served either.
