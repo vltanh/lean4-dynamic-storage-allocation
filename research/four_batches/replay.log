@@ -1,0 +1,16 @@
+families 23656 items 266143 row types 4308
+verified 373261 row updates and 195435761 scalar inequalities
+33 G(U) >= 119 |U| + (-11) H
+275 H >= 482 M - 627
+00011000111110001111 20 11 4 5 33 18 138 33
+0001110001111000111110001111100011111 37 22 3 4 67 12 207 67
+000111110001111100011111100011 30 18 4 5 55 18 225 55
+11111000 8 5 9 16 108 17 143 108/7
+direct checks passed for 1023 initial boards and 4059 mixed boards
+width 1626 budget 929
+round 1 release 182 units and 0 pairs, live 747 then request size 2 and reach 929
+round 2 release 166 units and 45 pairs, live 673 then request size 2 and reach 929
+round 3 release 247 units and 43 pairs, live 596 then request size 3 and reach 839
+failed request of size 3 at live volume 839
+mask cardinalities [(3, 2), (4, 1), (5, 12), (6, 12)]
+114836 admissible packings, 137308 required extensions checked

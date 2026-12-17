@@ -2,3 +2,13 @@ __pycache__/
 *.py[cod]
 .lake/
 .DS_Store
+/research/five_batches/check_k
+/research/five_batches/input.dat
+/research/five_batches/dual
+/research/five_batches/residue.dat
+/research/five_batches/regional
+/research/five_batches/cell_game
+/research/five_batches/cell2
+/research/five_batches/cell3
+/research/five_batches/bar
+/research/five_batches/refined
