@@ -1,29 +1,42 @@
-# Online storage allocation with three block sizes
+# Manuscript sources
 
-[Read the paper](../papers/three_sizes.pdf) or start with [three_sizes.tex](three_sizes.tex). The manuscript uses pdfLaTeX with Latin Modern, AMS packages, booktabs, geometry, xcolor, microtype, fancyhdr and hyperref. The bibliography is included in the source. The PDF links to the fixed revision of the underlying checkers and measurement data.
+The [main paper](../papers/three_sizes.pdf) is the starting point. Its main results can be checked on paper. The [companion](../papers/supporting_results.pdf) presents sharper computer-assisted bounds and the full systems evaluation. The earlier [short hand proof](../papers/by_hand.pdf) is self-contained and shares sources with the main manuscript.
 
 ## Build
 
-Run these commands from this directory with Python 3.10 or later and a TeX distribution.
+Use pdfLaTeX with Latin Modern, AMS packages, booktabs, geometry, xcolor, microtype, fancyhdr and hyperref. The bibliography is included in the source. From this directory run
+
+```sh
+mkdir -p build
+for paper in three_sizes supporting_results by_hand
+do
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build "$paper.tex"
+done
+```
+
+Alternatively, run `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build three_sizes.tex` three times for the main paper and substitute the other filenames to build the remaining documents. Check the PDF and log before replacing any copy under `../papers/` and refresh its entry in `../SHA256SUMS`. TeX distribution versions can affect the PDF bytes.
+
+## Main paper
+
+- [three_sizes.tex](three_sizes.tex) sets out the model, main theorem and proof dependencies. [context.tex](context.tex) derives the comparison interval for the same model.
+- Section 2 and Appendix A use [staged.tex](staged.tex), [lookup.tex](lookup.tex) and [tables.tex](tables.tex) for the survivor argument and pair planner.
+- Sections 3–5 use [profiles.tex](profiles.tex), [cell.tex](cell.tex) and [compose.tex](compose.tex) to derive the minimum cell width, prove its insertion rules and handle all finite budgets.
+- Section 6 and Appendix B use [choices.tex](choices.tex) and [static.tex](static.tex) for the fixed-list optimum, the tradeoff with a limited number of cells and the bound on exceptional options.
+- [outlook.tex](outlook.tex) separates the computational results and measurements in Section 7 from the open questions in Section 8.
+
+## Companion and short proof
+
+[The companion driver](supporting_results.tex) collects the [successive-refill certificates](refills.tex), [threshold constructions](regions.tex), [experiments](evaluation.tex), [extensions](extensions.tex) and [verification protocol](verification.tex). Only optimality for independent regions of width at most 23 needs the additional exclusion search.
+
+[The short proof](by_hand.tex) gives the staged and compact results alone. Its build requires no measurement tables or solver output.
+
+## Optional checks
+
+With Python 3.10 or later, run the following from this directory.
 
 ```sh
 python3 check_tables.py
 python3 extract.py --check
-mkdir -p build
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build three_sizes.tex
 ```
 
-Alternatively, run `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build three_sizes.tex` three times. Review `build/three_sizes.pdf` and the log for unresolved references. To replace the checked-in copy after reviewing it, copy the PDF into `../papers/` and refresh its entry in `../SHA256SUMS`. TeX distribution versions can affect the PDF bytes.
-
-## Standalone hand proof
-
-[by_hand.pdf](../papers/by_hand.pdf) can be read independently. [by_hand.tex](by_hand.tex) includes [cell.tex](cell.tex) for the three insertion arguments, [compose.tex](compose.tex) for all finite budgets, and the staged proof and tables shared with the manuscript. Build it with the same LaTeX command using by_hand.tex as the input. The proof has no dependency on Python, solver outputs, external data files or generated measurement tables.
-
-## Evidence
-
-- Sections 1 and 2 introduce the model and the sharp staged estimate. [staged.tex](staged.tex) and [tables.tex](tables.tex) contain the survivor and planner witnesses. [check_tables.py](check_tables.py) compares the printed data with the proof inputs, including an independent computation of the splice maxima.
-- Sections 3 and 4 present the [successive-refill certificates](refills.tex) and [threshold constructions](regions.tex). Only the optimality result for small regions needs the additional exclusion search.
-- Sections 5 and 6 report the [experiments and open questions](evaluation.tex). Run `python3 extract.py` to regenerate both measurement tables from the [archived samples](../systems/results/measurements.json). It does not rerun timings.
-- [extensions.tex](extensions.tex) covers fixed starts and weighted markers. [verification.tex](verification.tex) maps the statements to the computational evidence.
-
-Run `bash verify.sh` from the repository root to check the proof inputs and the implementation as well as the printed tables. The [verification guide](../docs/verification.md) explains the separate optional solver replays.
+The first script compares the printed survivor and planner data, recomputes splice maxima and checks Appendix B against the fixed-list witnesses. The second compares the timing tables with [archived samples](../systems/results/measurements.json). Run `python3 extract.py` to regenerate the tables without rerunning timings. The [verification guide](../docs/verification.md) explains the full repository checks.

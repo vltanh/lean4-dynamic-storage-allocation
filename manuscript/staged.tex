@@ -78,6 +78,7 @@ Start with family $A$ on the empty suffix. Its clear entries are nonpositive. Ea
 
 Request $M$ units, retain the set given by the lemma and fill with pairs to volume at least $M-1$. Equation~\eqref{eq:survivor} forces $W\ge\ceil{(3M-1)/4}$. A final worst deletion and triple refill give the lower bound in Theorem~\ref{thm:stage}. All steps use admissible requests, and a failure before the final refill already suffices.
 
+\ifdefined\showlookup\showlookup\fi
 \subsection{The matching allocator}
 The upper bound must solve the reverse problem. The allocator chooses where units may go. After the requester reveals which units survive, the allocator must prepare \emph{all} pair positions at once, without knowing which pairs will survive to triples.
 

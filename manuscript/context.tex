@@ -1,0 +1,14 @@
+\subsection{Prior work}
+Robson formalized worst-case online storage allocation in 1971 and developed lower bounds using nested grids in 1974~\cite{robson71,robson74}. For the fixed maximum size three, Li, Leong and Quek~\cite[Theorem 3]{li} report $5/3\le N(3)\le23/12$, where their $N(3)$ denotes the limiting ratio with maximum block size three. Their $1.7$ bound in Theorem~7 is for the offline problem. We use their online interval as a documented benchmark. The next argument puts both endpoints in our model. Our unrestricted hand bounds remove $1/12$ at the lower end and $7/60$ at the upper end, reducing the length of this interval from $1/4$ to $1/20$.
+
+\begin{proposition}\label{prop:endpoints}
+With sizes $\{1,3\}$ the limiting factor is $5/3$. With all three sizes the factor is at most $23/12$ by an elementary construction.
+\end{proposition}
+\begin{proof}
+Among $M$ units keep the $t\ge M/3$ in a most populated residue class modulo three. Every triple needs one position of that class, so
+$\ceil{H/3}\ge t+\floor{(M-t)/3}$, giving $H\ge 5M/3-O(1)$.
+For the reverse bound use $M/3$ cells of width three permitting units and triples, and $2M/9$ more cells each dedicated to a triple. If no unit fits, at least $M$ positions are occupied. If no triple fits, each mixed cell holds at least one position and each dedicated cell holds three, again totaling at least $M$. Round $M$ upward to a multiple of nine.
+
+For all three sizes round to a multiple of 36. Take $M/6$ cells of width six allowing every start that fits, $M/4$ cells of width three allowing only pairs and triples at the left edge, and $M/18$ dedicated triples. The minimum volumes blocking the three sizes are bounded below respectively by $(6,3,2)$, $(0,2,2)$ and $(0,0,3)$. In the first cell, obstruction must meet each of three disjoint pairs or each of two disjoint triples. Each coordinate sums to at least $M$ and the widths sum to $23M/12$.
+\end{proof}
+The lower construction uses ordered stages, so the two-size factor is also exact for those stages. In that setting adding the middle size costs exactly $1/12$. The comparison concerns the optimum over policies. Analyses of first-fit and best-fit~\cite{robson77}, competitive bounds in terms of simultaneous processes~\cite{luby} and models revealing durations~\cite{naor} address different parameters or information. Buchsbaum et al.~\cite{opt} bound the offline optimum in terms of load and maximum size. For fixed size bound and increasing peak their estimate gives a ratio tending to one. In our staged setting the equality with the peak holds on every individual trace. Recent work by Bender et al.~\cite{bender} considers growing size ranges and the effect of splitting requests. Here all arrivals must remain contiguous and we study the constant for a fixed size set.

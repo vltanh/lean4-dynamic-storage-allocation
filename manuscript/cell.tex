@@ -1,7 +1,11 @@
 \clearpage
 \section{A seventeen-position cell for arbitrary order}\label{sec:cell}
 
+\ifdefined\showlookup
+The proof treats the three request sizes separately. For units we charge each unavailable mark to an occupied position outside the marked set. For pairs there are two special intervals near the ends and a run of five compulsory targets between them. For triples we classify the cheapest ways to hit all remaining targets from a given point.
+\else
 A policy has \emph{profile} $(a,b,c)$ if, from the empty board, it can always accept a unit, pair or triple whenever its occupied volume \emph{before} that arrival is strictly below $a,b,c$, respectively. All releases are allowed. The policy can decline requests beyond its obligations. We will keep the board in a family closed under deletion.
+\fi
 
 \begin{lemma}\label{lem:cell}
 There is a width-17 cell $\cell$ of profile $(10,10,9)$.

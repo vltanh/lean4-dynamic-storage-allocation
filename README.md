@@ -1,47 +1,53 @@
 # Online storage allocation with three block sizes
 
-**[Read the manuscript](papers/three_sizes.pdf)** · [Hand proofs](papers/by_hand.pdf) · [LaTeX source and build instructions](manuscript/) · [Verification guide](docs/verification.md)
+**[Read the manuscript](papers/three_sizes.pdf)** · [Computational companion](papers/supporting_results.pdf) · [LaTeX sources](manuscript/) · [Verification guide](docs/verification.md)
 
-How much memory must an allocator reserve if live blocks occupy at most $M$ positions, each request needs one, two or three consecutive positions, and no block can move?
+An allocator knows a bound $M$ on live volume. It places each arriving block of length 1, 2 or 3 immediately into consecutive integer positions. The requester sees the placements and may release named blocks. Blocks cannot move and their lifetimes are hidden. How much space is enough, and which free addresses should an allocator decline?
 
-**The unrestricted optimum remains open.** For deterministic allocation with a known budget and hidden lifetimes, the current bounds in this repository are
+## Main results
 
-$$
-\frac{1\,205\,241}{687\,637} \leq \rho \leq \frac{295}{164}
-\qquad (1.75272854\ldots\ \text{to}\ 1.79878048\ldots).
-$$
+The proofs in the manuscript are self-contained. Some finite tables were discovered by search. The paper prints the tables, the recurrences and the checks needed to verify them by hand.
 
-Here $N(M)$ is the least sufficient arena width and $\rho=\lim_{M\to\infty}N(M)/M$. An adaptive requester sees placements and can release named blocks. Volume includes each arriving block. Addresses are integral and metadata is excluded.
+| Requests | Placement choices | Leading factor |
+| --- | --- | --- |
+| Three ordered stages | Any deterministic allocator | Exactly $7/4$ |
+| Arbitrary order | Any deterministic allocator | Between $7/4$ and $9/5$ by hand |
+| Arbitrary order | Fixed start lists plus the paper's 17-position cells, with every legal choice safe | Exactly $9/5$ |
+| Arbitrary order | Fixed start lists, with every free listed start safe | Exactly $11/6$ |
 
-The sharp factor is $7/4$ when arrivals are ordered by size and smaller blocks remain live during each larger-size stage. Even one extra round of releases between pair batches raises the lower bound to $482/275$. In both cases an offline allocator can fit each trace into its peak. The paper uses this separation to study the effect of adaptive releases, then builds an unrestricted allocator from three complementary local policies.
+In the staged game, arrival sizes are nondecreasing. Smaller blocks remain live between the first and last arrival of each stage, and arbitrary releases are allowed between stages. The offline optimum on each such trace equals the peak.
 
-## What can be proved by hand?
-
-The [standalone proof](papers/by_hand.pdf) gives the sharp staged factor, and for arbitrary order proves
+For arbitrary order, let $N(M)$ be the least sufficient width, excluding metadata. Theorem 1 gives
 
 $$
 \max\{M,M+\lceil(3M-1)/4\rceil-2\}\le N(M)\le \lfloor(9M-4)/5\rfloor.
 $$
 
-Sections 2–3 give the unrestricted construction. The 17-position cell accepts units and pairs below load 10 and triples below load 9. The proof counts the positions forced by a blocked request. Three such cells and a dedicated triple give equal thresholds 30 in width 54. Corollary 6 proves that the cell itself has minimum width for its profile. The proof uses a separate remainder table for finite budgets. The staged tables and the cell were originally found by search. The proofs in this note can be checked without software.
+The proof selects surviving units before seeing any pair placements. The same inequality shows that the cell used in the upper bound has minimum width for its guarantees. Each 17-position cell accepts units and pairs below load 10 and triples below load 9. Three cells and one dedicated triple provide all three guarantees at load 30 in width 54. The [shorter hand proof](papers/by_hand.pdf) covers these results separately.
 
-The tighter unrestricted interval above and the four-batch separation still use computer-assisted arguments.
+### The cost of placement restrictions
 
-## What is established
+Section 6 proves that fixed lists alone require exactly $\lceil(11M-14)/6\rceil$ positions, except at $M=1,4$, where they require 1 and 6. Every choice among free listed options must be safe. A strategic tie-breaking rule can change the problem.
 
-| Model | Result | Supplementary detail |
-| --- | --- | --- |
-| Three ordered stages | Exact leading factor $7/4$. The offline optimum equals the peak. | [Section 4 and Appendix A](papers/by_hand.pdf) |
-| Arbitrary order, hand proof | Lower factor $7/4$ and upper factor $9/5$ | [Full hand argument](papers/by_hand.pdf) |
-| Sizes up to $h$ | Weighted extension for every $h\ge 3\cdot 2^k$ | [Hand proof, pp. 10–13](papers/allocation_hand_proof.pdf), two levels of precision |
-| Fixed permitted starts, every free choice safe | Exact width $\lceil(11M-14)/6\rceil$, with $N_{\rm fixed}(1)=1$ and $N_{\rm fixed}(4)=6$ | [Hand proof, pp. 16–18](papers/allocation_hand_proof.pdf) |
-| One additional release round between pair batches | Lower bound $482/275>7/4$. Sharp for the numerical test in that paper | [Four-batch certificate](papers/allocation_four_batches.pdf) |
-| Arbitrary arrivals and releases | Bounds above, with explicit finite inequalities | [Five-batch certificates, pp. 1–6](papers/allocation_five_batches.pdf) |
-| Independent regions of width at most 23, with additive guarantees | Exact limiting factor $295/164$ in this class | [Regional exclusion, p. 7](papers/allocation_five_batches.pdf) |
+Allow at most $p$ copies of the 17-position cell, keep all remaining starts on fixed lists, and require safety for every legal choice of component and start. Theorem 8 determines the optimal width $H_p(M)$ to within one position for every $M,p$. For $p=\lfloor\lambda M\rfloor$ its exact leading factor is
 
-In the staged model, arrival sizes are nondecreasing. Within one stage any block of that size can be freed and its space reused. Smaller blocks stay live between the first and last arrivals of the current stage. Arbitrary releases are allowed between stages. The four-batch adversary can free earlier units in the middle of the pair stage. That single change separates the two guarantees.
+$$
+\frac{11}{6}-\frac{1}{3}\min\{\lambda,1/10\}.
+$$
 
-For arbitrary order and $M\ge 2$ the finite bounds are
+Theorem 9 applies to arbitrary policies, including those that remember history. To achieve $9M/5+O(1)$ width, at least $M/90-O(1)$ placement options must be set aside before every disjoint combination of the remaining options within budget is allowed. This counts placement options independently of the memory used to encode the policy.
+
+## The unrestricted gap
+
+**The exact unrestricted factor remains open.** The [companion report](papers/supporting_results.pdf) uses computer-assisted proofs to narrow the interval for $\rho=\lim_{M\to\infty}N(M)/M$ to
+
+$$
+\frac{1\,205\,241}{687\,637} \leq \rho \leq \frac{295}{164}.
+$$
+
+One additional release round between two batches of pairs already raises the lower bound to $482/275>7/4$ while preserving offline equality with the peak. A third pair batch gives the displayed lower endpoint. The upper endpoint uses regions of widths 17, 21 and 23. It is optimal for independent regions of width at most 23 when their guarantees are added.
+
+For arbitrary order and $M\ge 2$ the certified finite bounds are
 
 $$
 \left\lceil\frac{4\,820\,964M-6\,271\,287}{2\,750\,548}\right\rceil
@@ -49,21 +55,20 @@ $$
 \left\lfloor\frac{295M-193}{164}\right\rfloor .
 $$
 
-The three earlier working papers linked in the table preserve the intermediate proofs. The [consolidated manuscript](papers/three_sizes.pdf) gives the current statements, the proof dependencies and the systems evaluation in one place.
+The earlier technical notes preserve the [weighted extension to larger sizes](papers/allocation_hand_proof.pdf), [four-batch argument](papers/allocation_four_batches.pdf) and [five-batch certificates](papers/allocation_five_batches.pdf).
 
 ## Open questions
 
-Section 6 gives four research problems. The most direct route to the unrestricted optimum is a single inequality. For a width-$n$ allocator that must accept sizes 1, 2 and 3 when the current volume is below $a,b,c$ respectively, must
+Section 8 formulates four problems.
 
-$$
-70a + 63b + 162c \leq 164n
-$$
-
-always hold? The [balancing argument](docs/optimality.md) proves that a violation at any width yields a better repeating construction. Width 24 is the first case beyond the exclusion search. The other questions concern repeated pair refills, a bound on the volume freed during the pair stage, and the memory needed to represent a policy.
+1. Must every width-$n$ policy accepting requests below thresholds $(a,b,c)$ satisfy $70a+63b+162c\le164n$? This would establish $\rho=295/164$. The [balancing argument](docs/optimality.md) turns any violation into a better allocator. Width 24 is the first case beyond the exclusion search.
+2. What is the minimum number of exceptional options per unit of budget at factor $9/5$? The present interval is $[1/90,3/10]$.
+3. Does permitting any fixed positive fraction of the units to disappear during the pair stage raise the limiting factor above $7/4$?
+4. Can a short, explicit rule with a hand proof beat $9/5$?
 
 ## A C pool for bounded workloads
 
-[Pages 23–26 of the hand proof](papers/allocation_hand_proof.pdf) compare the compact $9/5$ policy with address-ordered first-fit. [The C11 implementation](systems/README.md) uses caller-provided memory and has bounded search depth. A separate implementation of the $295/164$ policy is available in Python.
+[Section 7 of the manuscript](papers/three_sizes.pdf) and [Section 5 of the companion](papers/supporting_results.pdf) compare the compact $9/5$ policy with address-ordered first-fit. [The C11 implementation](systems/README.md) uses caller-provided memory and has bounded search depth. A separate implementation of the $295/164$ policy is available in Python.
 
 For 2,700 live granules of 64 bytes each, the C pool needs **314,152 bytes** including its private state and all policy tables. First-fit needs **326,400 bytes of payload** on a constructed sequence. The paper gives a positive difference for every supported peak from 256 through 122,910 at granule sizes of at least 64 bytes on the measured ABI.
 
@@ -112,4 +117,4 @@ For the $9/5$ policy see the [C API and SQLite experiment](systems/README.md) an
 
 [Robson (1971)](https://doi.org/10.1145/321650.321658) studied the general online game. [Li, Leong and Quek (2004)](https://doi.org/10.1007/978-3-540-27798-9_37) report the interval $[5/3,23/12]$ for the three-size online problem in Theorem 3. Their $1.7$ result concerns offline allocation. The [literature review](papers/allocation_hand_proof.pdf) on pages 14–15 explains the model comparison and limits of the priority search.
 
-The manuscript is a research draft with hand arguments and computer-assisted proofs. It has not undergone external peer review or Lean formalization.
+These are research drafts. The main results have hand proofs. The sharper bounds in the companion rely on finite computations. The work has not undergone external peer review or Lean formalization.

@@ -4,7 +4,7 @@ Start in the repository root with `bash verify.sh`. The checks use Python assert
 
 ## Checking the compact policy by hand
 
-The [hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 3 uses its own short remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
+Section 4 of the [main paper](../papers/three_sizes.pdf) proves the compact policy. The [shorter hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 5 of the main paper and Section 3 of the short proof share the finite remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
 
 ## What each check establishes
 
@@ -23,7 +23,7 @@ The gap recurrence for the four- and five-batch arguments is implemented by iden
 
 ## C implementation and case study
 
-The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the manuscript derives the capacity and byte comparisons.
+The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the [companion](../papers/supporting_results.pdf) derives the capacity and byte comparisons summarized in Section 7 of the main paper.
 
 ## Regional optimality
 
@@ -33,7 +33,7 @@ The default run regenerates that list and checks the coverage. To reestablish th
 
 ## Rebuild the manuscript
 
-Follow the [build instructions](../manuscript/README.md) to regenerate [three_sizes.pdf](../papers/three_sizes.pdf). The default verification compares the TeX sources for the printed survivor and pair tables to the checked Python inputs, recomputes the patch maxima, and compares the timing tables to the archived raw measurements. These checks do not require a TeX installation.
+Follow the [build instructions](../manuscript/README.md) to regenerate [three_sizes.pdf](../papers/three_sizes.pdf), [supporting_results.pdf](../papers/supporting_results.pdf) and [by_hand.pdf](../papers/by_hand.pdf). The default verification compares the TeX sources for the printed survivor and pair tables to the checked Python inputs, recomputes the patch maxima, checks the 31 fixed-list rows, weight witnesses and layouts in Appendix B, and compares the timing tables to the archived raw measurements. These checks do not require a TeX installation.
 
 ## Rebuild the three supplemental notes
 

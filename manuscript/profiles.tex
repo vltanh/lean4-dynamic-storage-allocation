@@ -1,0 +1,46 @@
+\section{What the staged argument says about a single cell}\label{sec:profiles}
+In arbitrary order a unit can arrive after a triple. The staged allocator cannot simply start over, because its earlier addresses might still be occupied. We instead divide memory into cells. A cell may be stronger for one size than for another.
+
+Say a cell in width $n$ has \emph{profile} $(a,b,c)$ if it can always accept a unit, pair or triple at current load strictly below $a,b,c$, respectively. Thresholds are nonnegative integers. All releases are allowed. Only required requests need be served. Profiles add across cells. Whenever the load is below the summed threshold, at least one cell is below its own threshold for that request. The arbitrary-order problem with $M\ge2$ has profile $(M,M-1,M-2)$.
+
+\begin{proposition}\label{prop:width}
+If a width-$n$ policy serves profile $(a,b,c)$, then
+\[
+                  n\ge c+\ceil{\frac{2a+b}{4}}.
+\]
+In particular $(10,10,9)$ requires at least 17 positions.
+\end{proposition}
+\begin{proof}
+Request $a$ units, keep the survivors of Lemma~\ref{lem:survivor}, and fill with pairs until the load is at least $b$. If the surviving units alone reach $b$, use no pairs. For the resulting board $X$ we have $4W(X)\ge2a+b$. After any deletion leaving $S$, a successful policy can reach at least $c$ by accepting triples. The largest possible final load is $n-R_3(S)$. Hence $W(X)\le n-c$. The numerical bound is $9+\ceil{30/4}=17$.
+\end{proof}
+
+For equal thresholds $(m,m,m)$ let $D(m)$ denote the least width. Separate storage for each size gives finiteness, and composition gives $D(m+n)\le D(m)+D(n)$. For $M\ge3$ we have $D(M-2)\le N(M)\le D(M)$. Thus
+\[
+ \rho:=\lim_{M\to\infty}N(M)/M=\inf_{m\ge1}D(m)/m .
+\]
+Indeed, dividing a large budget into groups of any fixed size $m$ and one bounded remainder gives the upper limit at most $D(m)/m$. The lower limit follows from the same infimum.
+
+
+\paragraph{Choosing a profile.}
+Three cells that accept both units and pairs below load ten can collectively serve those sizes below 30. One dedicated triple would compensate for a deficit of one in each cell's triple threshold. This suggests trying $(10,10,9)$ at the smallest conceivable width. The next section constructs precisely this cell.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(402,54)
+\color{accent}
+\multiput(0,21)(126,0){3}{\rule{119pt}{13pt}}
+\color{ink}\put(378,21){\rule{21pt}{13pt}}
+\color{white}
+\multiput(6.6,21)(7,0){16}{\rule{.65pt}{13pt}}
+\multiput(132.6,21)(7,0){16}{\rule{.65pt}{13pt}}
+\multiput(258.6,21)(7,0){16}{\rule{.65pt}{13pt}}
+\multiput(384.6,21)(7,0){2}{\rule{.65pt}{13pt}}
+\color{ink}
+\multiput(0,39)(126,0){3}{\makebox(119,10){\small 17 positions}}
+\put(378,39){\makebox(21,10){\small 3}}
+\multiput(0,5)(126,0){3}{\makebox(119,10){\small $(10,10,9)$}}
+\put(374,5){\makebox(29,10){\small $(0,0,3)$}}
+\end{picture}
+\caption{A group of width 54. The three numbers below each cell are its thresholds for the three request sizes. Each coordinate sums to 30.}\label{fig:group}
+\end{figure}

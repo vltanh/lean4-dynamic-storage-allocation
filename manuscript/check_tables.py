@@ -5,6 +5,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent / "research/hand_proof"))
+import fixed
 import lower
 import staged
 
@@ -91,8 +92,39 @@ def verify():
     assert len(patches) == len(seen) == sum(map(len, staged.patch.values()))
 
 
+def verify_fixed_lists():
+    rows, lists, layouts = read_tables("static.tex")
+
+    def coordinates(vector):
+        return ",".join("*" if n == float("inf") else str(n) for n in vector[1:])
+
+    expected = fixed.finish()
+    assert len(rows) == len(expected)
+    for i, ((pair, triple), constant, successors) in enumerate(expected):
+        assert rows[i] == [str(i), str(constant), coordinates(pair),
+                           coordinates(triple), *map(str, successors)]
+
+    profiles, groups = fixed.layouts()
+    labels = dict(zip(fixed.words, "ABCDEFGHIJKLMNOP"))
+    assert len(lists) == len(labels)
+    for i, word in enumerate(fixed.words):
+        profile = "(" + ",".join(map(str, profiles[word])) + ")"
+        assert lists[i] == [labels[word], r"\sm{" + word + "}",
+                            fixed.pairweights[i] or "---", fixed.tripleweights[i] or "---",
+                            profile]
+
+    assert len(layouts) == 8 and all(len(row) == 9 for row in layouts)
+    for i, group in enumerate(groups):
+        j = 3 * (i // 8)
+        assert layouts[i % 8][j:j + 3] == [
+            str(i + 1) if i < 22 else "+18", "".join(labels[word] for word in group),
+            str(sum(map(len, group)))]
+    assert layouts[-1][-3:] == ["", "", ""]
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
     verify()
-    print("Printed survivor and pair planner tables match the proof inputs.")
+    verify_fixed_lists()
+    print("Printed survivor, pair planner and fixed-list tables match the proof inputs.")
