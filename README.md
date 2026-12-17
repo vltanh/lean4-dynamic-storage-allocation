@@ -1,4 +1,6 @@
-# Online dynamic storage allocation
+# Online storage allocation with three block sizes
+
+**[Read the manuscript](papers/three_sizes.pdf)** · [LaTeX source and build instructions](manuscript/) · [Verification guide](docs/verification.md)
 
 How much memory must an allocator reserve if live blocks occupy at most $M$ positions, each request needs one, two or three consecutive positions, and no block can move?
 
@@ -11,16 +13,16 @@ $$
 
 Here $N(M)$ is the least sufficient arena width and $\rho=\lim_{M\to\infty}N(M)/M$. An adaptive requester sees placements and can release named blocks. Volume includes each arriving block. Addresses are integral and metadata is excluded.
 
-**Start with [the hand proof](papers/allocation_hand_proof.pdf)** for the effect of adding a middle size. For the strongest bounds, read [the five-batch paper](papers/allocation_five_batches.pdf). For the exact remaining question, see [the balancing argument](docs/optimality.md).
+The sharp factor is $7/4$ when arrivals are ordered by size and smaller blocks remain live during each larger-size stage. Even one extra round of releases between pair batches raises the lower bound to $482/275$. In both cases an offline allocator can fit each trace into its peak. The paper uses this separation to study the effect of adaptive releases, then builds an unrestricted allocator from three complementary local policies.
 
 ## What is established
 
-| Model | Result in this draft | Evidence |
+| Model | Result | Supplementary detail |
 | --- | --- | --- |
 | Three ordered stages | Exact leading factor $7/4$. The offline optimum equals the peak. | [Hand proof, pp. 1–9](papers/allocation_hand_proof.pdf) |
 | Sizes up to $h$ | Weighted extension for every $h\ge 3\cdot 2^k$ | [Hand proof, pp. 10–13](papers/allocation_hand_proof.pdf), two levels of precision |
 | Fixed permitted starts, every free choice safe | Exact width $\lceil(11M-14)/6\rceil$, with $N_{\rm fixed}(1)=1$ and $N_{\rm fixed}(4)=6$ | [Hand proof, pp. 16–18](papers/allocation_hand_proof.pdf) |
-| One additional release between two pair batches | Lower bound $482/275>7/4$. Sharp for the numerical test in that paper | [Four-batch certificate](papers/allocation_four_batches.pdf) |
+| One additional release round between pair batches | Lower bound $482/275>7/4$. Sharp for the numerical test in that paper | [Four-batch certificate](papers/allocation_four_batches.pdf) |
 | Arbitrary arrivals and releases | Bounds above, with explicit finite inequalities | [Five-batch certificates, pp. 1–6](papers/allocation_five_batches.pdf) |
 | Independent regions of width at most 23, with additive guarantees | Exact limiting factor $295/164$ in this class | [Regional exclusion, p. 7](papers/allocation_five_batches.pdf) |
 
@@ -34,7 +36,17 @@ $$
 \left\lfloor\frac{295M-193}{164}\right\rfloor .
 $$
 
-The earlier papers preserve intermediate results and their proofs. The five-batch paper supersedes both unrestricted endpoints.
+The three earlier working papers linked in the table preserve the intermediate proofs. The [consolidated manuscript](papers/three_sizes.pdf) gives the current statements, the proof dependencies and the systems evaluation in one place.
+
+## Open questions
+
+Section 6 gives four research problems. The most direct route to the unrestricted optimum is a single inequality. For a width-$n$ allocator that must accept sizes 1, 2 and 3 when the current volume is below $a,b,c$ respectively, must
+
+$$
+70a + 63b + 162c \leq 164n
+$$
+
+always hold? The [balancing argument](docs/optimality.md) proves that a violation at any width yields a better repeating construction. Width 24 is the first case beyond the exclusion search. The other questions concern repeated pair refills, a bound on the volume freed during the pair stage, and the memory needed to represent a policy.
 
 ## A C pool for bounded workloads
 
@@ -52,7 +64,7 @@ Use Linux with Python 3.10+, NumPy, Bash, GNU coreutils, gzip, a C11 compiler wi
 bash verify.sh
 ```
 
-The default run checks the C pool, the recorded trace widths, artifact hashes, the staged tables and allocator, both unrestricted certificates, the region strategies, the balancing identities and coverage of the regional case index. It does **not** solve the regional safety games again. For the separate, more expensive regional optimality claim, use one of the following commands.
+The default run checks the printed proof and timing tables, the C pool, the recorded trace widths, artifact hashes, the staged tables and allocator, both unrestricted certificates, the region strategies, the balancing identities and coverage of the regional case index. It does **not** solve the regional safety games again. For the separate, more expensive regional optimality claim, use one of the following commands.
 
 ```sh
 # Consolidated search, one worker by default
@@ -87,4 +99,4 @@ For the $9/5$ policy see the [C API and SQLite experiment](systems/README.md) an
 
 [Robson (1971)](https://doi.org/10.1145/321650.321658) studied the general online game. [Li, Leong and Quek (2004)](https://doi.org/10.1007/978-3-540-27798-9_37) report the interval $[5/3,23/12]$ for the three-size online problem in Theorem 3. Their $1.7$ result concerns offline allocation. The [literature review](papers/allocation_hand_proof.pdf) on pages 14–15 explains the model comparison and limits of the priority search.
 
-These are research drafts with hand arguments and computer-assisted proofs. No Lean formalization or external peer review is claimed.
+The manuscript is a research draft with hand arguments and computer-assisted proofs. It has not undergone external peer review or Lean formalization.

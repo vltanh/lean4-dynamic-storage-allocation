@@ -13,6 +13,9 @@ sha256sum --quiet --check SHA256SUMS
 cmp research/four_batches/machine.py research/five_batches/machine.py
 echo "Checking the staged game, fixed starts and weighted extension"
 bash research/hand_proof/replay.sh
+echo "Checking the manuscript tables against the proof inputs and timing samples"
+python3 manuscript/check_tables.py
+python3 manuscript/extract.py --check
 echo "Checking the C pool, first-fit witnesses and archived SQLite traces"
 bash systems/check.sh
 echo "Checking the four-batch bound, periodic words and concrete adversary"

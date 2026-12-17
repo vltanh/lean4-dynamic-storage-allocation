@@ -1,0 +1,133 @@
+\clearpage
+\section{The complete pair planner}\label{app:tables}
+Here we prove the four estimates used in Lemma~\ref{lem:plan}. The following tables are a finite hand certificate. They give a construction for all $M$, without requiring the search that produced them.
+
+\subsection{Geometry and local decisions}
+For $M=m+24q$, $2\le m\le25$, take the prefix and starting $y,z$ below, then add $(3q,2q)$ to $(y,z)$. The prefix masks for $E,G,J$ are respectively empty, \sm{000}, \sm{00011}. Use the remaining cells in order of widths eight, four, then one. With brackets denoting indicators, put
+\[
+ x=M-2y-2z-2[J],\qquad b=2y+6z+3[G\text{ or }J].
+\]
+The $b$ columns below refer to $q=0$. Substitution gives $x\ge0$ and $b\le\floor{3M/4}+1$.
+
+\begin{center}\small
+\begin{tabular}{rcrrr@{\hspace{2em}}rcrrr}
+\toprule
+$m$ & Prefix & $y$& $z$& $b$&$m$& Prefix & $y$&$z$&$b$\\\midrule
+ 2&E&1&0&2&14&G&4&0&11\\
+ 3&J&0&0&3&15&E&3&1&12\\
+ 4&E&2&0&4&16&E&3&1&12\\
+ 5&E&2&0&4&17&J&2&1&13\\
+ 6&J&1&0&5&18&E&4&1&14\\
+ 7&E&3&0&6&19&E&4&1&14\\
+ 8&E&3&0&6&20&E&5&1&16\\
+ 9&J&2&0&7&21&E&5&1&16\\
+ 10&E&4&0&8&22&J&4&1&17\\
+ 11&G&3&0&9&23&E&6&1&18\\
+ 12&E&5&0&10&24&G&5&1&19\\
+ 13&E&2&1&10&25&G&5&1&19\\\bottomrule
+\end{tabular}
+\end{center}
+
+A placement path carries state $i=2p+h$ with tag $h\in\{0,1\}$ and profile $Q(i)$ given by $(0,1,2),(0,1,1),(0,0,1)$ for $p=0,1,2$ respectively. Tag one finishes at the cell boundary. Tag zero leaves the final position to be processed at the next step. This permits a pair to cross a nominal boundary. The two marks of each cell are its last two positions. Use columns L, R, B, E for left only, right only, both, neither retained. The next tag $h'$ is $0,1,1,h$ respectively, independently of the rule. The emitted length at a step of width $d$ is therefore $d+h'-h$.
+
+Prefixes $E,G$ emit their masks and enter state 1. For prefix $J$ the complete words in column order are \sm{2010}, \sm{2001}, \sm{00011}, \sm{0002}. Enter states $1,1,5,5$ respectively. Equation~\eqref{eq:scan} gives a profile no greater than the one assigned in each case.
+
+\paragraph{Reading the next table.}
+Choose the low or high column group and append to each printed word the ending \sm{1}, \sm{1}, \sm{11}, or the empty word for L, R, B, E respectively. Recall that symbol 2 occupies two positions. Scan the resulting word from $Q(i)$ by~\eqref{eq:scan}. This determines its load $k$, its waste increment $w$ and the unique next state $j$ of tag $h'$ with the resulting profile. For example the low rule of width four from state 1 with L emits \sm{21}. It has physical length three, load three, increment two and next state zero.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rc*{8}{c}}
+\toprule
+& & \multicolumn{4}{c}{Low rule} & \multicolumn{4}{c}{High rule}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+$d$&$i$&L & R & B & E & L & R & B & E\\\midrule
+4&0&20&22&000&22&20&22&20&22\\
+ &1&2&000&2&22&2&02&2&22\\
+ &2&000&002&000&002&20&002&20&22\\
+ &3&2&000&2&22&2&20&2&22\\
+ &4&000&0000&000&22&02&020&02&22\\
+ &5&2&02&2&22&2&02&2&22\\\midrule
+8&0&0000000&000202&0000000&000202&2022&000202&2220&000202\\
+ &1&000000&0000000&000000&000202&00002&2022&00020&000202\\
+ &2&0000000&0000002&0000000&0000002&00022&000202&2202&000202\\
+ &3&000000&0000000&000000&0000002&222&00022&0220&20220\\
+ &4&0000000&0000002&0000000&0000002&00022&000202&0222&000202\\
+ &5&000000&0000000&000000&0000002&0202&00022&00002&02202\\\bottomrule
+\end{tabular}
+\end{center}
+Both paths have the same tags at every boundary. Emit any final deferred hole before the dense suffix. In that suffix the left-to-right greedy packing leaves no two consecutive holes, and therefore has volume at least $(x-1)/2$.
+
+\subsection{Local accounting}
+For score $\mu W-\nu V$ the following table gives the rate charged per eight, per four and per dense position. Case A uses all low rules. Cases B and C change from high to low within eights or fours respectively. Case D measures only the negative of the all-high load.
+\begin{center}\small
+\begin{tabular}{crrrrr}
+\toprule
+Case&$\mu$&$\nu$&$r_8$&$r_4$&$r_1$\\\midrule
+A&3&0&4&6&2\\
+B&9&3&8&6&4\\
+C&12&6&0&3&4\\
+D&0&1&$-4$&$-3$&direct count\\\bottomrule
+\end{tabular}
+\end{center}
+
+Each vector $t$ is indexed by states zero through five. For each ordinary step of its rule the entrywise check is
+\begin{equation}\label{eq:local}
+     \mu w-\nu k+t(j)-t(i)\le r_d .
+\end{equation}
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccc}
+\toprule
+Case & 8 high & 8 low & 4 high & 4 low\\\midrule
+A&---&$6,4,5,3,3,2$&---&$4,4,3,1,1,1$\\
+B&$31,27,26,29,26,22$&$21,17,19,15,12,10$&---&$14,17,14,8,8,8$\\
+C&$38,38,32,38,32,32$&---&$32,35,32,26,26,23$&$20,23,20,14,14,11$\\
+D&$0,1,0,0,0,0$&---&$0,0,0,0,0,0$&---\\\bottomrule
+\end{tabular}
+\end{center}
+For each starting state, substituting the four outcomes gives maximum left side equal to the rate, except for the low four in A from state 2, where it is two less. Summing~\eqref{eq:local} cancels internal terms. On moving from eights to fours within a path, the earlier potential dominates the later one coordinatewise. A region of zero cells can be traversed by the same comparison.
+
+For the dense suffix use the nine shapes in Section~\ref{sec:staged}. Potential $f$ permits any next symbol, and $g$ forbids a hole immediately after a hole. The next potential is $g$ after a hole, $f$ otherwise. Substitute~\eqref{eq:scan} to check that $\mu w-\nu b$ plus next minus current potential is at most $r_1\max(1,b)$ for each allowed symbol $b$.
+\begin{center}\small
+\begin{tabular}{cccc}
+\toprule
+Case & $f$ & $g$ & After tag adjustment\\\midrule
+A&$2,1,0,1,0,0,0,1,0$&$2,1,0,1,0,0,0,1,0$&$4,2,3,1,1,0$\\
+B&$7,5,0,5,0,0,0,5,0$&$7,2,0,2,0,0,0,2,0$&$14,7,9,5,5,0$\\
+C&$10,8,0,8,0,0,0,8,0$&$10,2,0,2,0,0,0,2,0$&$20,10,12,8,8,0$\\\bottomrule
+\end{tabular}
+\end{center}
+The last column uses $f$ at $Q(i)$ for tag one. For tag zero first process the deferred hole, charging its waste but no dense rate, then apply $f$. These bounds are dominated by the corresponding low-four vectors. All end potentials are nonnegative.
+
+\subsection{Changing paths}
+Both paths are generated in full from the same prefix. When changing paths at a cut we use the precomputed low suffix, including its original choices. Let $i,j$ be the high and low states at that cut. Let $u,v$ be the high and low potential vectors for the cell width where the change occurs. By~\eqref{eq:delta} the net excess at the cut is at most
+\[
+ v(j)+\mu\Delta(Q(i),Q(j))-u(i).
+\]
+Over equal-tag states its maximum is $-3$ in case B and zero in case C. This covers an exact crossing, including one at the boundary between cell widths.
+
+If replacing the next low step by the high step would overshoot, let $\ell,K$ denote the two step loads, with incoming states $j,i$ respectively. The required intermediate load is $N\in\{\ell+2,\ell+4,\ldots,K-2\}$. For incoming tag $h$ the following list exhausts the possibilities. Use the same endings as before. Let $s$ be the ordinary low destination, and scan the replacement from $Q(i)$ to obtain shape $a$ and increment $w$. The last column is the maximum, over the at most nine eligible pairs of incoming states for each row, of
+\[
+ \mu\bigl(w+\Delta(a,Q(s))\bigr)-\nu N-r_d+v(s)-u(i).
+\]
+\begin{center}\small
+\begin{tabular}{rrcrcr}
+\toprule
+$d$&$h$&Input&$N$&Word before ending&Maximum\\\midrule
+8&0&L&3&000002&0\\
+8&0&L&5&00022&$-6$\\
+8&0&B&4&000200&$-2$\\
+8&0&B&6&00022&$-4$\\
+8&1&L&3&00002&$-7$\\
+8&1&L&5&0202&$-4$\\
+8&1&R&3&000020&0\\
+8&1&R&5&00022&$-4$\\
+8&1&B&4&00020&$-7$\\
+8&1&E&4&000202&$-14$\\
+4&0&R&3&020&$-6$\\\bottomrule
+\end{tabular}
+\end{center}
+Every patch has the correct physical length and unit positions. The nonpositive excesses include the change in waste of the entire continuation, so the same rate estimates hold even with a patch.
+
+Finally, the prefix score plus the first potential is at most $(\alpha,\beta,\gamma,\eta)=(4,27,38,1)$ for $E,G$ and $(10,36,44,-2)$ for $J$, in cases A through D. For $J$ maximize over its four words, using~\eqref{eq:delta} for the starting profile. Summing the rates gives the four inequalities in Lemma~\ref{lem:plan}. For the first three subtract the displayed right sides there from $\mu(b+3)$. For the last subtract $M-1$ from its right side. The minimum margins on the 24 starting sizes are $1,1,4,0$. The increments in the lemma preserve these signs, completing the proof.

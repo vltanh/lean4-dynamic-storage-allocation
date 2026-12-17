@@ -6,7 +6,7 @@ Start in the repository root with `bash verify.sh`. The checks use Python assert
 
 | Question | Entry point | What to inspect |
 | --- | --- | --- |
-| Why does a third size matter? | [lower.py](../research/hand_proof/lower.py) | The small table on page 3 supplies a deletion choice before the pair positions are known. |
+| Why does a third size matter? | [lower.py](../research/hand_proof/lower.py) | The survivor table in Section 2.2 of the manuscript supplies a deletion choice before the pair positions are known. |
 | Can the staged allocator match the bound? | [staged.py](../research/hand_proof/staged.py) | The plan selects reusable pairs against all possible later deletions. |
 | What changes for larger sizes? | [weighted.py](../research/hand_proof/weighted.py), [independent.py](../research/hand_proof/independent.py) | The two verifiers check the weighted tables. The latter also compares small boards with explicit enumeration. |
 | What is lost by fixing every permitted start? | [fixed.py](../research/hand_proof/fixed.py), [arbitrary.py](../research/hand_proof/arbitrary.py) | The fixed-choice and adaptive proofs have different quantifiers. |
@@ -15,11 +15,11 @@ Start in the repository root with `bash verify.sh`. The checks use Python assert
 | Does the unrestricted allocator survive arbitrary releases? | [check_upper.py](../research/five_batches/check_upper.py) | For every region, check the empty board, closure under all deletions and a safe insertion below each threshold. Check all finite tails and repeating groups. |
 | Is the remaining inequality necessary as well as sufficient? | [balance.py](../research/five_batches/balance.py) | The identities convert any feasible violation into a strict improvement. They do not assert the existence of a violation. |
 
-The gap recurrence in the last two papers is implemented by identical copies of `machine.py`. The main script checks that they agree. Each directory can therefore use ordinary local imports. The SHA-256 manifest covers the papers and data inputs. Search heuristics and recorded logs are unnecessary to check the unrestricted bounds.
+The gap recurrence for the four- and five-batch arguments is implemented by identical copies of `machine.py`. The main script checks that they agree. Each directory can therefore use ordinary local imports. The SHA-256 manifest covers the papers and data inputs. Search heuristics and recorded logs are unnecessary to check the unrestricted bounds.
 
 ## C implementation and case study
 
-The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. The capacity and byte comparisons follow from pages 23–24 of the hand proof.
+The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the manuscript derives the capacity and byte comparisons.
 
 ## Regional optimality
 
@@ -27,9 +27,13 @@ The default verification runs [systems/check.sh](../systems/check.sh). It regene
 
 The default run regenerates that list and checks the coverage. To reestablish the exclusions, run one of the two commands in the [five-batch instructions](../research/five_batches/README.md). The consolidated replay solves each of the 201 profiles directly. The staged replay reproduces the 194 recorded exclusions with their original variants.
 
-## Rebuild the papers
+## Rebuild the manuscript
 
-The PDF sources use ReportLab and the Lato and DejaVu fonts. See the font paths at the start of each script. Regeneration replaces the PDFs under `papers/`. Rendering may differ across versions. Review the changed pages before updating the manifest.
+Follow the [build instructions](../manuscript/README.md) to regenerate [three_sizes.pdf](../papers/three_sizes.pdf). The default verification compares the TeX sources for the printed survivor and pair tables to the checked Python inputs, recomputes the patch maxima, and compares the timing tables to the archived raw measurements. These checks do not require a TeX installation.
+
+## Rebuild the three supplemental notes
+
+The original PDF sources use ReportLab and the Lato and DejaVu fonts. See the font paths at the start of each script. Regeneration replaces the PDFs under `papers/`. Rendering may differ across versions. Review the changed pages before updating the manifest.
 
 ```sh
 for part in hand_proof four_batches five_batches

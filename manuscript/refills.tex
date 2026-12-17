@@ -1,0 +1,129 @@
+\section{Successive refills and the unrestricted lower bound}\label{sec:refill}
+
+The survivor lemma makes the first deletion before the allocator chooses any pair. To exploit a second deletion we need a score for the actual reply, including the positions of pairs that the allocator may wish it had placed elsewhere.
+
+\subsection{A recursive test}
+For a board $S$ let $\ext(S)$ be its extensions by disjoint pairs, including the extension by no pairs. For a score $P$ and $t>0$ write
+\begin{equation}\label{eq:op}
+ (T_tP)(X)=\max_{S\subseteq X}\ \min_{Y\in\ext(S)}
+       \{tP(Y)-V(Y)\},\qquad
+ F=T_4W,\quad G=T_2F,\quad K=T_2G .
+\end{equation}
+We allow extensions of any volume in the minimum. This relaxation helps the allocator. The term $-V(Y)$ rewards a full reply, while $P(Y)$ measures how exposed \emph{that same reply} is to later deletions. Each score is nondecreasing on adding blocks, since the adversary can discard the additions.
+
+For generality, suppose a width-$H$ policy must serve sizes $1,2,3$ whenever the volume just before arrival is strictly below $a,b,c$, respectively. We call $(a,b,c)$ its \emph{threshold profile}. Thresholds are nonnegative integers. Every whole-block release is permitted. The ordinary game with $M\ge2$ has profile $(M,M-1,M-2)$.
+
+Start with $a$ units in a layout $U$. Each requested pair refill continues until the volume is at least $b$ and the final triple refill continues until volume at least $c$. Empty refills are possible. Working backwards from the final refill gives
+\begin{align}
+ W &\le H-c, & F &\le 4(H-c)-b,\nonumber\\
+ G &\le 8(H-c)-3b, & K &\le 16(H-c)-7b . \label{eq:back}
+\end{align}
+Each inequality applies on a board with respectively zero, one, two or three pair refills left. Indeed, after every choice of survivors the real reply is available in the minimum and has volume at least $b$. The initial board of a successful five-batch policy must obey both the $G$ and $K$ tests, since an extra refill can be made empty by releasing nothing after a full refill.
+
+\begin{lemma}[Cut costs]\label{lem:cut}
+For $P=W,F,G,K$ respectively, with $d=3,14,30,62$,
+\[
+ P(X)+P(Y)-d\ \le\ P(XY)\ \le\ P(X)+P(Y).
+\]
+\end{lemma}
+\begin{proof}
+Joining two gaps decreases their total residue by zero or three. For the upper bound on $T_tP$, restrict the minimum to extensions that do not cross the cut and optimize on each side. For the lower bound, combine optimal survivor sets from the two sides. Delete the possible single new crossing pair from any response. Monotonicity of $P$ and the volume term cost at most two additional units. Apply the lower bound to the resulting two boards. The loss becomes $td+2$.
+\end{proof}
+
+\subsection{The certificate inequalities}
+We give the finite verification rules below. The graph and table entries are part of the accompanying proof data, identified in Appendix~\ref{app:verify}. All comparisons use integers. Define $m=V(U)$ for any binary word $U$ of width $H$.
+
+\begin{lemma}[Finite certificates]\label{lem:cert}
+A deterministic scan of $U$ from right to left assigns nonnegative integral edge slacks with sum $S$ such that
+\begin{equation}\label{eq:g}
+ 33G(U)\ \ge\ 119m-11H+S .
+\end{equation}
+There is a partial binary graph on 360 vertices such that on every word whose right-to-left scan follows a path in it,
+\begin{equation}\label{eq:k}
+ 33K(U)\ \ge\ 205m-20H .
+\end{equation}
+The first scan also carries vertex colors and potentials satisfying the switching test~\eqref{eq:switch} below.
+\end{lemma}
+
+\paragraph{Consequences for four batches.}
+With two pair refills,~\eqref{eq:back} gives $G(U)\le8H-11M+19$. Combining with~\eqref{eq:g} gives $275H\ge482M-627$, proving the remaining lower bound of Theorem~\ref{thm:stage}. In particular $482/275-7/4=3/1100$.
+
+To see the offline equality, plan the blocks present at the end of the first pair batch. Put those surviving to triples at the left, those surviving the next release but not to triples at the right, and all others in the middle. Units needed only before the first release can fill unassigned positions at the start. After the middle release, new pairs fit in one gap. Put those surviving to triples against its left boundary. The last release leaves only a prefix, so all triples fit. This argument uses the actual peak as the board width.
+
+\subsection{Verifying the score inequalities}\label{sec:verification}
+We detail the induction because taking a separate deletion decision for each incoming state would invalidate a lower bound.
+
+\paragraph{A deterministic machine for $F$.}
+A weighted machine adds an integer on each transition and a terminal weight. Begin with~\eqref{eq:scan} emitting $4w-b$. To minimize over extensions, a hole can either pass unchanged or start a pair. Charge its full transition and require the next position to be a hole, which clears the pending flag at zero cost. An unfinished pair cannot terminate. Existing blocks pass intact. Next maximize over deletions by choosing for each block $b$ between that block and $b$ holes. The minimum is made deterministic \emph{before} the maximum is applied. This order retains the quantifiers in~\eqref{eq:op}.
+
+For clarity, here is how each determinization is checked. Negate costs for a maximum. Keep a map of states to least costs, merge equal destinations by minimum, subtract the smallest cost and emit it with the appropriate sign. Terminate by optimizing the residuals over completing states. For the underlying complete deterministic machine with transitions $(j_i(b),w_i(b))$, initialize all $D_{ij}=0$ and increase them until
+\[
+ D_{ij}\ge w_i(b)-w_j(b)+D_{j_i(b),j_j(b)}
+\]
+for all common letters. Terminal values have been transferred to edges by adding destination terminal value minus source terminal value, with initial terminal value zero. Induction bounds the difference on any common continuation by $D_{ij}$. A state $j$ of cost $y$ can be dropped if a retained state $i$ of cost $x$ with identical pending status satisfies $x+D_{ij}\le y$ (transpose $D$ for negated costs). For extension choices, mimic the same future filling from $i$. For deletion choices, mimic the same future deletions. These operations preserve the optimum. Merge equivalent deterministic states by refining their output and successor tables to stability. Exhaustive generation here terminates with 9 waste states, 41 extension states and 481 states for $F$.
+
+\paragraph{Rows for $G$.}
+Write $j_i(b),w_i(b)$ for the resulting transitions and set $e_i(b)=33(2w_i(b)-b)$. The row semantics are those of Lemma~\ref{lem:survivor}, now for the minimum filling score $33(2F-V)$. Use 481 clear columns and 58 pending columns, the distinct pair destinations. For a suffix row $v$, the clear update before positional charges is
+\[
+ D_i(v)=\min\{e_i(0)+v_{j_i(0)},\ e_i(2)+v^*_{j_i(2)}\},
+ \qquad L_i(v)=e_i(1)+v_{j_i(1)} .
+\]
+The corresponding pending updates are $v_i$ and $+\infty$. Use $D$ on a hole or discarded unit and $L$ only on a retained unit. Subtract $119u-11$ in every column for input $u$.
+
+Each edge of the first scan specifies, for \emph{every} target row, a source row and one permitted action. Check componentwise domination of that target by the updated source. Let the edge slack be the minimum excess over all these comparisons, capped at $10^9$. All rows at the initial vertex have clear entries at most zero. Every vertex has some row nonnegative in the initial clear column. Additive shifts propagate unchanged through each update. Induction on the suffix therefore proves~\eqref{eq:g} with the sum of the slacks. The check uses 78,305 families containing 925,715 shifted occurrences of 4,703 distinct rows.
+
+\paragraph{Nested rows for $K$.}
+The extra refill introduces a second alternating choice. In full, the score is
+\begin{equation}\label{eq:expanded}
+ K(U)=\max_{S\subseteq U}\min_{Y\in\ext(S)}
+        \max_{A\subseteq Y}\min_{Z\in\ext(A)}
+        \{4F(Z)-2V(Z)-V(Y)\}.
+\end{equation}
+Represent the innermost minimum by a row as above with edge outputs $2(2w_i(b)-b)$ and no positional charge. Above rows store, in order, a maximum list, a minimum list with separate clear and pending parts, and an outer maximum list. Entries are references plus integer shifts. The outer shifts are in units of $1/33$. A minimum over an empty pending list means impossibility.
+
+To prepend a symbol $b$ of $Y$, the inner deletion can retain it whole or replace it by $\max(1,b)$ holes. A kept pair takes the full pair transition, not a pending start. Subtract $b$ once for $V(Y)$ in either case. For the middle minimum, prepending a free site gives a hole from a clear suffix or a pair from a pending suffix. Its new pending list is the previous clear list. A retained unit permits only the unit transition from a clear suffix. At the outer maximum choose whether to keep the input unit.
+
+For precision, define a comparison cost to be sufficient credit to add to a generated source object to dominate a target. On a row use the largest coordinate deficit, minimized over the allowed whole-symbol actions. At a maximum take the worst target entry and its best source witness. At a minimum take the worst generated source entry and its best target witness. At either level include target shift minus source shift in the comparison. These are sufficient tests by monotonicity of minimum and maximum. In particular, at a minimum every possible allocator reply is covered. The comparisons are preserved under prepending, since transitions copy, shift and take extrema of the same alternatives on both sides.
+
+For each outer target entry of shift $y$, the certificate gives a source entry of shift $x$ and an allowed action. With comparison cost $d$ for the middle lists, check
+\[
+ 33d+205u-20+y\le x .
+\]
+Use the identity action with zero charge to check the seed at each graph vertex against the exact empty suffix (zero clear scores and impossible pending). The innermost rows, first maxima and clear middle minima are normalized to zero at the initial readout. The outer readout is nonnegative in every state. The checker verifies all permitted edges and their graph destinations, with 12,112 outer states and 195,411 outer witnesses including the seeds. Induction proves~\eqref{eq:k} on paths starting at \emph{any} vertex.
+
+\subsection{From paths to arbitrary boards}
+Color each vertex of the $G$ scan either by a graph vertex or as uncolored. An edge $i\xrightarrow{u}j$ is accepted if both colors exist and the partial graph has exactly the corresponding transition. A maximal accepted stretch satisfies~\eqref{eq:k}. On a rejected stretch, keeping all units in the first deletion and using monotonicity gives $K\ge2G-H$. By~\eqref{eq:g}, its shortfall from $205m-20H$ in scaled units is therefore at most $35H-33m$, using the stretch's own $H,m$.
+
+A cut in the estimate for $33K$ costs at most $33\cdot62=2,046$ by Lemma~\ref{lem:cut}. Charge a rejected edge $35-33u$, plus $4,092$ if its source is colored. Charge accepted edges zero. Every rejected stretch preceded by an accepted edge starts at a colored source, paying both possible cuts. A rejected initial stretch may require one unpaid cut. The final certificate check, for edge slack $z$, is
+\begin{equation}\label{eq:switch}
+ \mathrm{charge}(i,u,j)\le 10\,000z+p(j)-p(i),\qquad
+ p(0)=0,\quad 0\le p(i)\le10\,051 .
+\end{equation}
+It holds on each of the $2\cdot78\,305$ edges, of which 1,537 are accepted. This completes the checks in Lemma~\ref{lem:cert}. Summing the inequality, including the possible initial cut, proves
+\[
+ 33K(U)\ge205m-20H-10\,000S-12\,097 .
+\]
+Add $10\,000$ copies of~\eqref{eq:g}. The slacks cancel. Apply the result to $r$ concatenated copies of $U$, use the upper half of Lemma~\ref{lem:cut}, and divide by $r$. Letting $r$ grow removes the constant \emph{for each fixed board}:
+\begin{equation}\label{eq:joint}
+ 33(K(U)+10\,000G(U))\ \ge\ 1\,190\,205m-110\,020H .
+\end{equation}
+With $m=a$, substitution of~\eqref{eq:back} yields a necessary inequality for every feasible threshold profile,
+\begin{equation}\label{eq:dualweak}
+ 1\,190\,205a+990\,231b+2\,640\,528c\le 2\,750\,548H .
+\end{equation}
+Taking $(a,b,c)=(M,M-1,M-2)$ proves the lower half of~\eqref{eq:finite}.
+
+\subsection{Why an additional refill helps}\label{sec:period}
+The scalar condition $G(U)\le 8H-11M+19$ cannot by itself give a better leading factor than $482/275$. Let $C_j=0^31^j$, $P=C_2C_5C_4$ and $Q=C_3C_4C_5C_5C_5$. An exact calculation gives
+\[
+ G(P^s)=33s+6\quad(s\ge4),\qquad G(Q^s)=67s+6\quad(s\ge3).
+\]
+For this calculation use the unscaled $G$ row recursion without charges. Start with the exact empty row. At each step take all allowed updates and remove dominated rows, which is valid since both maps preserve order. After each word subtract the maximum initial-column entry and compare entire sets, retaining infinite entries. For $P$ the same 18 normalized rows occur after four and five copies, with values 138 and 171. For $Q$ the same 12 occur after three and four copies, with values 207 and 274. Translation invariance proves the formulas for all later copies. No periodicity is imposed on the replies.
+
+The word $U=P^{13r}Q^{6r}$ has $H=482r$, $M=275r$. By~\eqref{eq:g} and subadditivity,
+\[
+ 831r\le G(U)\le831r+12\le 8H-11M+19=831r+19 .
+\]
+For other budgets add fewer than 275 units, then enough empty triples of positions to pass the test. An empty word of width divisible by three has $G\le0$ by choosing no added pairs at either step. The additional width is bounded independently of $r$.
+
+In contrast, the reversed scans of $P$ and $Q$ form cycles from vertices 108 and 228 in the partial graph. Applying~\eqref{eq:k} on both stretches and paying one cut gives $33K\ge205M-20H-2,046$. By~\eqref{eq:back}, successful service would require $964r\le3,333$, impossible for $r\ge4$. The layouts that made the first numerical bound sharp cannot be used for these five batches.
