@@ -1,8 +1,10 @@
 # Online storage allocation with three block sizes
 
-**[Read the manuscript](papers/three_sizes.pdf)** · [Computational companion](papers/supporting_results.pdf) · [LaTeX sources](manuscript/) · [Verification guide](docs/verification.md)
+**[Read the AMS-style manuscript](papers/three_sizes.pdf)** · [Computational companion](papers/supporting_results.pdf) · [LaTeX sources](manuscript/) · [Verification guide](docs/verification.md)
 
 An allocator knows a bound $M$ on live volume. It places each arriving block of length 1, 2 or 3 immediately into consecutive integer positions. The requester sees the placements and may release named blocks. Blocks cannot move and their lifetimes are hidden. How much space is enough, and which free addresses should an allocator decline?
+
+Section 2 places the two historical endpoints $5/3$ and $23/12$ in this game. The new hand proofs reduce the gap from $1/4$ to $1/20$. The exact answer for arbitrary order remains open.
 
 ## Main results
 
@@ -17,7 +19,7 @@ The proofs in the manuscript are self-contained. Some finite tables were discove
 
 In the staged game, arrival sizes are nondecreasing. Smaller blocks remain live between the first and last arrival of each stage, and arbitrary releases are allowed between stages. The offline optimum on each such trace equals the peak.
 
-For arbitrary order, let $N(M)$ be the least sufficient width, excluding metadata. Theorem 1 gives
+For arbitrary order, let $N(M)$ be the least sufficient width, excluding metadata. Theorem 1.1 gives
 
 $$
 \max\{M,M+\lceil(3M-1)/4\rceil-2\}\le N(M)\le \lfloor(9M-4)/5\rfloor.
@@ -27,15 +29,15 @@ The proof selects surviving units before seeing any pair placements. The same in
 
 ### The cost of placement restrictions
 
-Section 6 proves that fixed lists alone require exactly $\lceil(11M-14)/6\rceil$ positions, except at $M=1,4$, where they require 1 and 6. Every choice among free listed options must be safe. A strategic tie-breaking rule can change the problem.
+Section 7 proves that fixed lists alone require exactly $\lceil(11M-14)/6\rceil$ positions, except at $M=1,4$, where they require 1 and 6. Every choice among free listed options must be safe. A strategic tie-breaking rule can change the problem.
 
-Allow at most $p$ copies of the 17-position cell, keep all remaining starts on fixed lists, and require safety for every legal choice of component and start. Theorem 8 determines the optimal width $H_p(M)$ to within one position for every $M,p$. For $p=\lfloor\lambda M\rfloor$ its exact leading factor is
+Allow at most $p$ copies of the 17-position cell, keep all remaining starts on fixed lists, and require safety for every legal choice of component and start. Theorem 7.2 determines the optimal width $H_p(M)$ to within one position for every $M,p$. For $p=\lfloor\lambda M\rfloor$ its exact leading factor is
 
 $$
 \frac{11}{6}-\frac{1}{3}\min\{\lambda,1/10\}.
 $$
 
-Theorem 9 applies to arbitrary policies, including those that remember history. To achieve $9M/5+O(1)$ width, at least $M/90-O(1)$ placement options must be set aside before every disjoint combination of the remaining options within budget is allowed. This counts placement options independently of the memory used to encode the policy.
+Theorem 7.3 applies to arbitrary policies, including those that remember history. To achieve $9M/5+O(1)$ width, at least $M/90-O(1)$ placement options must be set aside before every disjoint combination of the remaining options within budget is allowed. This counts placement options independently of the memory used to encode the policy.
 
 ## The unrestricted gap
 
@@ -59,16 +61,18 @@ The earlier technical notes preserve the [weighted extension to larger sizes](pa
 
 ## Open questions
 
-Section 8 formulates four problems.
+Section 9 formulates six problems.
 
 1. Must every width-$n$ policy accepting requests below thresholds $(a,b,c)$ satisfy $70a+63b+162c\le164n$? This would establish $\rho=295/164$. The [balancing argument](docs/optimality.md) turns any violation into a better allocator. Width 24 is the first case beyond the exclusion search.
-2. What is the minimum number of exceptional options per unit of budget at factor $9/5$? The present interval is $[1/90,3/10]$.
-3. Does permitting any fixed positive fraction of the units to disappear during the pair stage raise the limiting factor above $7/4$?
-4. Can a short, explicit rule with a hand proof beat $9/5$?
+2. Do repeated pair batches between an initial batch of units and a final batch of triples suffice to force the unrestricted factor?
+3. What is the minimum number of exceptional options per unit of budget at factor $9/5$? The present interval is $[1/90,3/10]$.
+4. Does permitting any fixed positive fraction of the units to disappear during the pair stage raise the limiting factor above $7/4$?
+5. When does the one-position rounding gap in Theorem 7.2 occur?
+6. Can a short explicit rule with a hand proof beat $9/5$? Can the sharper policy be represented compactly?
 
 ## A C pool for bounded workloads
 
-[Section 7 of the manuscript](papers/three_sizes.pdf) and [Section 5 of the companion](papers/supporting_results.pdf) compare the compact $9/5$ policy with address-ordered first-fit. [The C11 implementation](systems/README.md) uses caller-provided memory and has bounded search depth. A separate implementation of the $295/164$ policy is available in Python.
+[Section 8.3 of the manuscript](papers/three_sizes.pdf) and [Section 5 of the companion](papers/supporting_results.pdf) compare the compact $9/5$ policy with address-ordered first-fit. [The C11 implementation](systems/README.md) uses caller-provided memory and has bounded search depth. A separate implementation of the $295/164$ policy is available in Python.
 
 For 2,700 live granules of 64 bytes each, the C pool needs **314,152 bytes** including its private state and all policy tables. First-fit needs **326,400 bytes of payload** on a constructed sequence. The paper gives a positive difference for every supported peak from 256 through 122,910 at granule sizes of at least 64 bytes on the measured ABI.
 
@@ -115,6 +119,6 @@ For the $9/5$ policy see the [C API and SQLite experiment](systems/README.md) an
 
 ## Context and status
 
-[Robson (1971)](https://doi.org/10.1145/321650.321658) studied the general online game. [Li, Leong and Quek (2004)](https://doi.org/10.1007/978-3-540-27798-9_37) report the interval $[5/3,23/12]$ for the three-size online problem in Theorem 3. Their $1.7$ result concerns offline allocation. The [literature review](papers/allocation_hand_proof.pdf) on pages 14–15 explains the model comparison and limits of the priority search.
+[Robson (1971)](https://doi.org/10.1145/321650.321658) studied the general online game. [Li, Leong and Quek (2004)](https://doi.org/10.1007/978-3-540-27798-9_37) report the interval $[5/3,23/12]$ for the three-size online problem in Theorem 3. Their $1.7$ result concerns offline allocation. Section 2 of the [paper](papers/three_sizes.pdf) reconstructs both endpoints in the stated game and compares peak-based bounds with offline benchmarks. It treats the 2004 paper as a source reporting the interval and leaves priority for the individual endpoints unassigned.
 
 These are research drafts. The main results have hand proofs. The sharper bounds in the companion rely on finite computations. The work has not undergone external peer review or Lean formalization.

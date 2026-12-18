@@ -1,40 +1,28 @@
-% Run pdflatex three_sizes.tex three times from manuscript/.
-\documentclass[11pt,letterpaper]{article}
-\makeatletter\let\loadrows\@@input\makeatother
+% Run pdfLaTeX three times from manuscript/. The proof needs no external data.
+\documentclass[reqno]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}
-\usepackage[margin=1.08in,top=1.03in,bottom=1.05in,headheight=15pt,headsep=16pt]{geometry}
-\usepackage{xcolor,microtype,fancyhdr}
-\definecolor{accent}{HTML}{075A62}
-\definecolor{ink}{HTML}{1D3140}
-\usepackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent,
-  pdftitle={Online storage allocation with three block sizes},
-  pdfsubject={Placement choices and worst-case fragmentation},
-  pdfauthor={}]{hyperref}
+\usepackage{lmodern,amssymb,booktabs,graphicx,microtype,xcolor}
+\definecolor{accent}{gray}{.23}
+\definecolor{ink}{gray}{.04}
+\usepackage[hidelinks,pdftitle={Online storage allocation with three block sizes},
+  pdfsubject={Online algorithms, fragmentation and the cost of placement choices}]{hyperref}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\pdftrailerid{}\fi
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{ink}\textsc{Online storage allocation with three block sizes}}
-\fancyhead[R]{\small\color{accent}\thepage}
-\renewcommand{\headrulewidth}{.35pt}
-\setlength{\parindent}{1.3em}
-\setlength{\emergencystretch}{1.35em}
-\setlength{\floatsep}{10pt}
-\setlength{\textfloatsep}{13pt}
-\setlength{\intextsep}{12pt}
-\setlength{\abovecaptionskip}{5pt}
-\setlength{\belowcaptionskip}{2pt}
-\renewcommand{\arraystretch}{1.11}
-\renewcommand{\topfraction}{.92}\renewcommand{\textfraction}{.08}
-\clubpenalty=6000\widowpenalty=6000\raggedbottom
-\newtheorem{theorem}{Theorem}
+\makeatletter\let\loadrows\@@input\makeatother
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
 \newtheorem{question}{Question}
+\newtheorem*{problem}{Problem}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+% Use unnumbered AMS run-in headings for the intermediate proof steps.
+\renewcommand{\paragraph}[1]{\subsubsection*{#1}}
 \newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
 \newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
-\newcommand{\vol}{V}
-\newcommand{\ext}{\mathcal E}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\ff}{\mathrm{FF}}
@@ -45,67 +33,169 @@
 \newcommand{\LL}{\mathsf L}
 \newcommand{\cell}{\mathcal D}
 \newcommand{\set}[1]{\{#1\}}
+
+\title[Online storage allocation]{Online storage allocation with three block sizes}
+% No byline, affiliation or support statement supplied for this draft.
+\date{December 17, 2026}
+\subjclass[2020]{Primary 68W27; Secondary 68P05, 68W40}
+\keywords{Dynamic storage allocation, online algorithms, fragmentation,
+  adversarial lower bounds, contiguous allocation}
+
 \begin{document}
-\thispagestyle{empty}
-\begin{center}
-{\color{accent}\sffamily\small RESEARCH MANUSCRIPT \quad $\cdot$ \quad 17 DECEMBER 2026}\par
-\vspace{12pt}
-{\LARGE\bfseries\color{ink}Online storage allocation\\[4pt] with three block sizes\par}
-\vspace{7pt}
-{\large Placement choices and worst-case fragmentation}
-\end{center}
 \begin{abstract}
-How much memory must an online allocator reserve if each live block occupies one, two or three consecutive positions and cannot move? For peak live volume $M$ we prove a lower bound of $7M/4-O(1)$ and give an allocator using at most $\floor{(9M-4)/5}$ positions. The lower factor $7/4$ is exact when arrivals follow size order and smaller blocks remain live during each larger-size stage. The upper factor $9/5$ comes from three cells of width 17 and one dedicated triple. The cells sometimes decline a particular free address to preserve future choices. If all free starts on fixed lists must be safe, we prove that the optimal leading factor is $11/6$. Adding one cell per ten units of peak volume lowers this factor to $9/5$, and we determine the exact limiting tradeoff for fewer cells. To attain $9/5$, any policy must involve a linear number of options in placement restrictions. All these bounds have self-contained hand proofs. The unrestricted optimum remains open.
+How much space must a deterministic online allocator reserve for
+contiguous blocks of lengths one, two and three? Blocks cannot
+move, lifetimes are hidden, and the allocator knows a bound $M$ on
+live volume. Let $\rho$ be the limiting ratio of the least sufficient
+width to $M$. We prove $7/4\le\rho\le9/5$ by hand, improving the
+reported bounds $5/3\le\rho\le23/12$. The exact value remains open.
+The factor $7/4$ is sharp when arrivals occur in order of size and
+smaller blocks remain live during each stage. Our $9/5$ construction
+uses three regions of length $17$ and a dedicated triple to serve a
+peak of $30$. Requiring every free start on fixed lists to be safe
+raises the optimal factor to $11/6$. We determine the limiting
+tradeoff when a prescribed number of regions may supplement the
+lists. Separate computer-assisted bounds place $\rho$ strictly
+between $7/4$ and $9/5$.
 \end{abstract}
+\maketitle
 
 \section{Introduction}\label{sec:intro}
-Consider a row of seven positions with a single occupied unit. If that unit sits at the left end, two triples fit. If it sits at position 2, counting from zero, the free gaps have lengths two and four. Only one triple fits. The allocator can choose the position of the first unit, but if seven units arrive and six later disappear, the requester gets to choose the survivor.
+A single unit can leave room for either one or two triples in a row of
+seven positions. At an end it leaves six consecutive positions. At the
+third position it leaves gaps of lengths two and four. The allocator
+chooses where a unit goes. Once seven units have arrived, however, the
+requester can choose which one survives. With three block sizes there
+is an intervening decision. The allocator can place pairs around the
+survivors, and the requester can delete again before asking for triples.
 
-This example separates two decisions. Which subsets can the requester leave behind? Which free addresses should the allocator rule out before the next request arrives? With just three sizes the middle size matters for both decisions. Pairs must fit around surviving units, and the placement of those pairs affects which gaps will eventually be available for triples.
+\begin{problem}
+For a known peak live volume bound $M$, what is the least width $N(M)$
+that permits an online allocator to serve every sequence of requests
+of sizes $1,2,3$ and releases? In particular, what is
+$\rho=\lim_{M\to\infty}N(M)/M$?
+\end{problem}
 
-\paragraph{Model.}
-An arena consists of $H$ integer positions starting at zero. An arriving block of size $k\in\{1,2,3\}$ must be assigned $k$ consecutive free positions immediately. An allocation is never moved or split. A release names a whole live block. The requester observes the placements. The allocator is deterministic, starts empty and knows a positive integer bound $M$ on live volume, including each new request. It learns lifetimes only through releases. We impose no other alignment and count only payload positions. Write $N(M)$ for the least sufficient width in arbitrary order.
+Our answer for arbitrary order is partial. We prove
+\begin{equation}\label{eq:main}
+                         \frac74\le\rho\le\frac95
+\end{equation}
+by hand, reducing the length of the interval recorded by Li, Leong and
+Quek~\cite[Theorem~3(b)]{li} from $1/4$ to $1/20$. We give exact
+answers to two related questions. How much can the requester force
+with only three ordered stages? How much space suffices if
+every free address on a predetermined list must work? The answers are
+$7/4$ and $11/6$, respectively. They lie on opposite sides of the
+unrestricted optimum.
 
-\subsection{Results}
-In the \emph{staged} game, arrivals occur in nondecreasing size order. Between the first and last arrival of each size, only blocks of that size may be released. At stage boundaries any subset can be released. Stages may be empty. Write $B(M)$ for the minimum sufficient width. In the \emph{fixed-list} game all request orders are allowed, but the allocator must specify permitted starts for each size in advance. Every choice among free permitted starts must work, including choices made by an adversary. Write $F(M)$ for its optimal width.
+\subsection{The game}
+The arena consists of $H$ integer positions, numbered from zero.
+An arriving block of size $k$ must be assigned a free interval
+$[i,i+k)$ immediately. It cannot move or split. A release names a
+whole live block. The requester sees every placement. The allocator is
+deterministic, starts empty, knows a positive integer bound $M$ on the
+total live volume \emph{including} each arrival, and learns lifetimes
+only through releases. There is no alignment restriction. Width counts
+payload positions. A strategy may use the entire past. We call blocks
+of lengths $1,2,3$ units, pairs and triples.
+
+In the \emph{staged game}, arrival sizes are nondecreasing. Between
+the first and last arrival of any one size, only blocks of that size
+may be released. Between stages any subset may be released, and
+stages can be empty. Write $B(M)$ for the least sufficient width.
+In the \emph{fixed-list game}, requests can occur in any order.
+For each size the allocator fixes a list of permitted starts before
+play. The guarantee must hold for every choice of a free listed start,
+even if the requester chooses it. Write $F(M)$ for the least such
+width. Allowing a strategic choice from a list of all starts would
+simply recover the unrestricted game.
 
 \begin{theorem}[Space bounds]\label{thm:unres}\label{thm:stage}
-For every positive integer $M$, let $L(M)=\max\{M,M+\ceil{(3M-1)/4}-2\}$. Then
+For every positive integer $M$, define
 \[
-\begin{array}{rcl}
- L(M)\le B(M)&\le&\floor{7M/4}+1,\\[2pt]
- L(M)\le N(M)&\le&\floor{(9M-4)/5},\\[2pt]
- F(M)&=&\ceil{(11M-14)/6}\quad (M\ne1,4).
-\end{array}
+     L(M)=\max\{M,M+\ceil{(3M-1)/4}-2\}.
 \]
-The exceptions are $F(1)=1$ and $F(4)=6$. Every staged trace can be placed offline in exactly its peak live volume.
+Then
+\begin{align*}
+ L(M)&\le B(M)\le\floor{7M/4}+1,\\
+ L(M)&\le N(M)\le\floor{(9M-4)/5},\\
+ F(M)&=\ceil{(11M-14)/6}\quad (M\ne1,4).
+\end{align*}
+The exceptions are $F(1)=1$ and $F(4)=6$. Every staged trace fits
+offline in exactly its peak live volume.
 \end{theorem}
 
-\begin{center}
-\setlength{\tabcolsep}{5pt}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Requests & Placement rule & Leading factor\\\midrule
-Ordered stages & Any online strategy & $7/4$ exact\\
-Arbitrary order & Any online strategy & $[7/4,9/5]$ by hand\\
-Arbitrary order & Free choice on lists and in the cells of Section~\ref{sec:cell} & $9/5$ exact\\
-Arbitrary order & Every free start on fixed lists is safe & $11/6$ exact\\\bottomrule
-\end{tabular}
-\end{center}
+\subsection{Contributions and proof outline}
+The three bounds depend on which choices remain open after a release.
 
-\paragraph{Why these numbers occur.}
-The lower bound comes from a single choice of surviving units that works against every subsequent pair placement. The same inequality proves that a local policy accepting units and pairs below load 10 and triples below load 9 needs at least 17 positions. We construct such a policy. Three copies and a dedicated triple occupy $3\cdot17+3=54$ positions and provide all three guarantees at load 30. Their ratio is $9/5$.
+\paragraph{Choosing survivors before the response.}
+For a board of units and pairs, let $W$ be the maximum, over
+all subsets of blocks that can be retained, of the sum of the
+resulting gap lengths reduced individually modulo three. Given $M$ units, the requester can select a single
+subset so that \emph{every} subsequent packing of pairs gives
+$4W\ge 2M+V$, where $V$ is the resulting load
+(Lemma~\ref{lem:survivor}). Filling to $V\ge M-1$ forces the lower
+bound. In the reverse direction a plan for all future pair positions
+matches it up to an additive constant. Section~\ref{sec:staged} and
+Appendix~\ref{app:tables} give both inductions. The staged factor
+persists without a peak forecast and under a sublinear budget of
+early releases, as separate variants.
 
-Section~\ref{sec:choice} proves $9/5$ sharp for this mixture and determines the width to within one position for any cap on the number of cells. For any policy achieving $9/5$, even with history, at least $M/90-O(1)$ options must be set aside before all remaining disjoint placements within budget are compatible.
+\paragraph{Building an allocator.}
+A region has profile $(a,b,c)$ if it accepts each of the three sizes
+at loads strictly below its threshold, under arbitrary
+releases. The survivor inequality forces width at least
+$c+\ceil{(2a+b)/4}$. Sections~\ref{sec:profiles}--\ref{sec:compose}
+attain this bound for $(10,10,9)$ with a cell $\cell$ of width $17$.
+Three cells and a dedicated triple give
+\[
+     3(10,10,9)+(0,0,3)=(30,30,30),\qquad
+     \frac{3\cdot17+3}{30}=\frac95 .
+\]
+The construction can refuse a particular free address even when it
+would fit. We exhibit a fixed trace on which address-ordered
+first-fit needs strictly more space than our worst-case guarantee.
 
-\paragraph{Proof guide.}
-Section~\ref{sec:staged} proves the staged bound and hence the unrestricted lower bound. Sections~\ref{sec:profiles}--\ref{sec:compose} give the unrestricted policy. Section~\ref{sec:choice} and Appendix~\ref{app:static} analyze fixed lists and restrictions. We used searches to discover some of the finite tables. All entries needed for the arguments appear here with their verification rules. The hand arguments do not require the separate computational results in Section~\ref{sec:evidence}.
+\paragraph{Measuring the effect of those refusals.}
+Section~\ref{sec:choice} and Appendix~\ref{app:static} prove the
+fixed-list formula. Supplement the lists by at most $p$ copies of
+$\cell$, with every legal choice of component and start required to
+work. Theorem~\ref{thm:trade} determines the least width $H_p(M)$
+to within one position for all $p,M$. In particular,
+\[
+ \lim_{M\to\infty}\frac{H_{\floor{\lambda M}}(M)}{M}
+  =\frac{11}{6}-\frac13\min\{\lambda,1/10\}\qquad(\lambda\ge0).
+\]
+For arbitrary policies, Theorem~\ref{thm:exceptions} counts the
+placement options that must be set aside before every disjoint
+combination of the remaining options within budget is allowed.
+Width $9M/5+O(1)$ requires at least $M/90-O(1)$ such exceptions.
+
+\paragraph{What remains unresolved.}
+The companion~\cite{companion} uses exact finite certificates to give
+\begin{equation}\label{eq:assisted}
+       \frac74<\frac{1\,205\,241}{687\,637}
+       \le\rho\le\frac{295}{164}<\frac95 .
+\end{equation}
+Even one additional opportunity to discard units between two batches
+of pairs forces a factor of at least $482/275>7/4$.
+Section~\ref{sec:evidence} describes these bounds, the extension to
+larger size ranges and the implementation. Section~\ref{sec:open}
+reduces equality at $295/164$ to a single inequality over profiles and
+poses questions about release timing and placement restrictions.
+Some tables in our hand proofs were discovered by search. The paper
+prints all the witnesses and verification rules for those proofs.
+Neither the certificates in~\eqref{eq:assisted} nor any measurements
+are used in Theorem~\ref{thm:unres}.
 
 \input{context}
 \def\showlookup{\input{lookup}}
 \input{staged}
 \input{profiles}
+\begingroup
+\setlength{\arraycolsep}{3.6pt}
 \input{cell}
+\endgroup
 \input{compose}
 \input{choices}
 \input{outlook}
@@ -115,5 +205,5 @@ Section~\ref{sec:staged} proves the staged bound and hence the unrestricted lowe
 \input{tables}
 \endgroup
 \input{static}
-\input{references}
+\input{bibliography}
 \end{document}

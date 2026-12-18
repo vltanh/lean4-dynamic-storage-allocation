@@ -4,13 +4,13 @@ Start in the repository root with `bash verify.sh`. The checks use Python assert
 
 ## Checking the compact policy by hand
 
-Section 4 of the [main paper](../papers/three_sizes.pdf) proves the compact policy. The [shorter hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 5 of the main paper and Section 3 of the short proof share the finite remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
+Section 5 of the [main paper](../papers/three_sizes.pdf) proves the compact policy. The [shorter hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 6 of the main paper and Section 3 of the short proof share the finite remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
 
 ## What each check establishes
 
 | Question | Entry point | What to inspect |
 | --- | --- | --- |
-| Why does a third size matter? | [lower.py](../research/hand_proof/lower.py) | The survivor table in Section 2.2 of the manuscript supplies a deletion choice before the pair positions are known. |
+| Why does a third size matter? | [lower.py](../research/hand_proof/lower.py) | The survivor table in Section 3.2 of the manuscript supplies a deletion choice before the pair positions are known. |
 | Can the staged allocator match the bound? | [staged.py](../research/hand_proof/staged.py) | The plan selects reusable pairs against all possible later deletions. |
 | What changes for larger sizes? | [weighted.py](../research/hand_proof/weighted.py), [independent.py](../research/hand_proof/independent.py) | The two verifiers check the weighted tables. The latter also compares small boards with explicit enumeration. |
 | What is lost by fixing every permitted start? | [fixed.py](../research/hand_proof/fixed.py), [arbitrary.py](../research/hand_proof/arbitrary.py) | The fixed-choice and adaptive proofs have different quantifiers. |
@@ -23,7 +23,7 @@ The gap recurrence for the four- and five-batch arguments is implemented by iden
 
 ## C implementation and case study
 
-The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the [companion](../papers/supporting_results.pdf) derives the capacity and byte comparisons summarized in Section 7 of the main paper.
+The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the [companion](../papers/supporting_results.pdf) derives the capacity and byte comparisons summarized in Section 8.3 of the main paper.
 
 ## Regional optimality
 

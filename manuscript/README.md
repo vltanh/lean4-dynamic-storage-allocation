@@ -1,10 +1,10 @@
 # Manuscript sources
 
-The [main paper](../papers/three_sizes.pdf) is the starting point. Its main results can be checked on paper. The [companion](../papers/supporting_results.pdf) presents sharper computer-assisted bounds and the full systems evaluation. The earlier [short hand proof](../papers/by_hand.pdf) is self-contained and shares sources with the main manuscript.
+The [main paper](../papers/three_sizes.pdf) uses the AMS article class (`amsart`). Its main results can be checked on paper. The [companion](../papers/supporting_results.pdf) presents sharper computer-assisted bounds and the full systems evaluation. The earlier [short hand proof](../papers/by_hand.pdf) is self-contained and shares sources with the main manuscript.
 
 ## Build
 
-Use pdfLaTeX with Latin Modern, AMS packages, booktabs, geometry, xcolor, microtype, fancyhdr and hyperref. The bibliography is included in the source. From this directory run
+Use pdfLaTeX with AMS classes, AMS fonts, Latin Modern, booktabs, graphicx, xcolor, microtype and hyperref. The companion and shorter proof also use geometry and fancyhdr. The main paper uses [bibliography.tex](bibliography.tex) and the companion uses [references.tex](references.tex). No BibTeX pass is needed. The manuscript is an unsigned draft. From this directory run
 
 ```sh
 mkdir -p build
@@ -18,11 +18,12 @@ Alternatively, run `pdflatex -interaction=nonstopmode -halt-on-error -output-dir
 
 ## Main paper
 
-- [three_sizes.tex](three_sizes.tex) sets out the model, main theorem and proof dependencies. [context.tex](context.tex) derives the comparison interval for the same model.
-- Section 2 and Appendix A use [staged.tex](staged.tex), [lookup.tex](lookup.tex) and [tables.tex](tables.tex) for the survivor argument and pair planner.
-- Sections 3–5 use [profiles.tex](profiles.tex), [cell.tex](cell.tex) and [compose.tex](compose.tex) to derive the minimum cell width, prove its insertion rules and handle all finite budgets.
-- Section 6 and Appendix B use [choices.tex](choices.tex) and [static.tex](static.tex) for the fixed-list optimum, the tradeoff with a limited number of cells and the bound on exceptional options.
-- [outlook.tex](outlook.tex) separates the computational results and measurements in Section 7 from the open questions in Section 8.
+- [three_sizes.tex](three_sizes.tex) sets out the model, main theorem and proof dependencies.
+- Section 2 in [context.tex](context.tex) reviews prior work, derives the comparison interval under the same rules and relates the peak to the offline optimum.
+- Section 3 and Appendix A use [staged.tex](staged.tex), [lookup.tex](lookup.tex) and [tables.tex](tables.tex) for the survivor argument and pair planner.
+- Sections 4–6 use [profiles.tex](profiles.tex), [cell.tex](cell.tex) and [compose.tex](compose.tex) to derive the minimum cell width, prove its insertion rules and handle all finite budgets.
+- Section 7 and Appendix B use [choices.tex](choices.tex) and [static.tex](static.tex) for the fixed-list optimum, the tradeoff with a limited number of cells and the bound on exceptional options.
+- [outlook.tex](outlook.tex) separates the computational results and measurements in Section 8 from the six open questions in Section 9.
 
 ## Companion and short proof
 
