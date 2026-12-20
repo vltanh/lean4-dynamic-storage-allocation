@@ -1,4 +1,7 @@
-#include<bits/stdc++.h>
+#include <algorithm>
+#include <cassert>
+#include <cstdlib>
+#include <iostream>
 using namespace std;
 struct edge{int dst,w;};
 struct st{int p[5],v[5];};

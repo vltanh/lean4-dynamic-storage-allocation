@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "Allocation.limit",
+    "Allocation.geometric",
+    "Allocation.gap",
+    "Allocation.alphabet",
+    "Allocation.unbounded",
+    "Allocation.finite",
+    "Allocation.profile",
+    "Allocation.narrowest",
+    "Allocation.blocking",
+    "Allocation.balance",
+    "Allocation.fixed",
+    "Allocation.lists",
+    "Allocation.alignedProfile",
+    "Allocation.alignedGame",
+    "Allocation.aligned",
+    "Allocation.mixed",
+    "Allocation.compactWidth",
+    "Allocation.exceptions",
+    "Allocation.regional",
+    "Allocation.regionalMinimum"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

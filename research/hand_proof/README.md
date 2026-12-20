@@ -1,6 +1,6 @@
 # Online dynamic storage allocation
 
-Read [the three-stage paper](../../papers/allocation_hand_proof.pdf). This package contains mathematical arguments, reference implementations and replay checks. It has no Lean formalization.
+Read [the three-stage paper](../../docs/paper/allocation_hand_proof.pdf). This package contains mathematical arguments, reference implementations and replay checks. The [proof guide](../../docs/results.md) links the corresponding Lean statements and specifies the scope of the paper arguments.
 
 ## Results and evidence
 
@@ -14,7 +14,7 @@ Read [the three-stage paper](../../papers/allocation_hand_proof.pdf). This packa
 | Unrestricted deterministic upper floor(9M/5) with known peak | 19–22 | arbitrary.py, verify_masks.py |
 | First-fit witness, C pool, metadata and SQLite workloads | 23–26 | [systems](../../systems/README.md) |
 
-The staged model permits arbitrary same-size reuse and arbitrary frees between stages. Earlier sizes stay live between the first and last allocations of the current size. All live blocks are immovable and unsplittable. Lifetimes are hidden. The [five-batch paper](../../papers/allocation_five_batches.pdf) improves both unrestricted bounds.
+The staged model permits arbitrary same-size reuse and arbitrary frees between stages. Earlier sizes stay live between the first and last allocations of the current size. All live blocks are immovable and unsplittable. Lifetimes are hidden. The [five-batch paper](../../docs/paper/allocation_five_batches.pdf) improves both unrestricted bounds.
 
 The main proofs are finite inductions with the arithmetic and the necessary tables printed in the draft. Several tables were discovered computationally. No search program has to be trusted for the hand arguments. The precision-16 refinement of Theorem 3 is a separate computer-assisted result. No priority guarantee or external peer review is implied.
 
@@ -35,7 +35,7 @@ python3 weighted.py --small --build
 python3 weighted.py --build
 ```
 
-The optional report.py uses ReportLab, Lato and DejaVu. Adapt the font paths at its top for another system. It reads staged.log, the printed table inputs and the measurements in systems/results, and writes the PDF to the repository’s papers directory.
+The optional report.py uses ReportLab, Lato and DejaVu. Adapt the font paths at its top for another system. It reads staged.log, the printed table inputs and the measurements in systems/results, and writes the PDF to `docs/paper/`.
 
 ## Using the code
 

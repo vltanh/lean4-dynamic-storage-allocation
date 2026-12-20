@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <cassert>
 using namespace std;
 // Proof search only. All proposed edge witnesses are checked separately.
 constexpr int Inf=1000000;

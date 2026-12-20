@@ -14,7 +14,7 @@ for name,file in [('L','artifacts/lato/Lato_400Regular'),('B','artifacts/lato/La
  fm.registerFont(TTFont(name,str(path)))
 fm.registerFontFamily('L',normal='L',bold='B',italic='L',boldItalic='B')
 W,H=612,792
-C=canvas.Canvas('../../papers/allocation_hand_proof.pdf',pagesize=(W,H),invariant=1)
+C=canvas.Canvas('../../docs/paper/allocation_hand_proof.pdf',pagesize=(W,H),invariant=1)
 C.setTitle('The cost of three-stage storage allocation')
 ink='#172D3B';green='#00695D';pale='#EAF4F1';gray='#496274';rule='#CDDCD9';orange='#AE511F'
 X=46;R=W-X;wid=R-X

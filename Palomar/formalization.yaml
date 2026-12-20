@@ -1,0 +1,247 @@
+version: "v0.4"
+
+project:
+  name: Online storage allocation with three block sizes
+  description: >-
+    In a known live-volume budget, a deterministic allocator places contiguous
+    blocks of lengths 1, 2 and 3 without relocation or advance notice of releases.
+    The limiting width ratio lies in [7/4, 295/164], refuting the equality
+    conjectured by Baeza-Yates at 11/6. Geometrically spaced copies give an
+    unbounded additive discrepancy. Every free listed start can be made safe
+    at limiting factor 11/6, which is optimal for fixed lists. Global alignment
+    costs 23/12 even for adaptive placement.
+    The exact widths cover fixed lists, aligned lists and mixtures with
+    adaptive cells. For independent regions of width at most 23 the construction
+    holds at every budget. Its minimality assumes finite local slack and
+    complementary profile exclusions.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.DS, math.CO]
+  msc2020: ["68W27", "68P05", "68W40"]
+
+sources:
+  - title: Online storage allocation with three block sizes
+    type: original-proof
+    relationship: other
+    location: docs/paper/main.pdf
+    note: >-
+      Original results on threshold profiles, finite widths, placement
+      restrictions and counterexamples for finite sets of lengths.
+      The manuscript and the Lean library are in this repository.
+  - title: Successive refills and threshold policies
+    type: manuscript
+    relationship: background
+    location: docs/paper/supporting_results.pdf
+    note: >-
+      Finite language witnesses and balancing identities for the upper
+      bound. Its successive-refill lower bound is checked outside Lean.
+  - title: An estimate of the store size necessary for dynamic storage allocation
+    authors: [J. M. Robson]
+    type: article
+    relationship: background
+    location: https://doi.org/10.1145/321650.321658
+    note: The game and fixed-size limit. The Lean proof uses subadditivity of equal thresholds.
+  - title: Bounds for some functions concerning dynamic storage allocation
+    authors: [J. M. Robson]
+    type: article
+    relationship: background
+    location: https://doi.org/10.1145/321832.321846
+    note: Common thresholds and composition of subarenas motivate the profile model.
+  - title: A dynamic storage allocation problem
+    authors: [Stein Krogdahl]
+    type: article
+    relationship: background
+    location: https://doi.org/10.1016/0020-0190(73)90025-2
+    note: The expression for divisible lengths is the subject of the generalization.
+  - title: An algorithm for dynamic storage allocation and its application to B+-trees
+    authors: [R. A. Baeza-Yates]
+    type: conference paper
+    relationship: background
+    location: https://clei.org/proceedings_data/CLEI1987/Volumen%202/Por%20Articulo_OCR/CLEI%20XIII_1987_volumen%202_1122-1132_OCR.pdf#page=2
+    note: The paragraph after Theorem 2.1 conjectures equality for general sets of lengths.
+  - title: A dynamic storage allocation algorithm suitable for file structures
+    authors: [R. A. Baeza-Yates]
+    type: article
+    relationship: background
+    location: https://doi.org/10.1016/0306-4379(90)90024-J
+    note: Section 2 gives the conjecture and an aligned allocation rule.
+  - title: New approximation algorithms for some dynamic storage allocation problems
+    authors: [S. C. Li, H. W. Leong, S. K. Quek]
+    type: conference paper
+    relationship: background
+    location: https://doi.org/10.1007/978-3-540-27798-9_37
+    note: Theorem 3 reports the interval from 5/3 to 23/12 for the online problem.
+related_formalizations: []
+
+status:
+  scope: >-
+    Allocation.regionalMinimum assumes localBound and splitBound. These
+    are the allowed slacks for feasible profiles of width at most 23 and
+    the exclusion of complementary profiles at total width 32 and budget 19.
+    The finite safety games checking these hypotheses run outside Lean.
+    The regional construction, unrestricted interval and equality criterion,
+    geometric counterexamples, cell and list theorems, alignment bounds and
+    mixed optimum are unconditional. The unrestricted optimum is open.
+    The ordered-stage upper bound, offline and forecast comparisons, stronger
+    successive-refill lower bounds, weighted extension, implementation
+    measurements and historical comparisons are outside the formal statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Parallel Lean proof development and automated review with the
+        formalize-math-paper workflow v4.8.1 at
+        https://github.com/vltanh/formalize-math-paper/tree/768ec76957ee8cfbec4ca0b2c12983c9b8889a9c.
+        Lean 4.37.1, Mathlib, Python, C++, pdfLaTeX and Lake Comparator.
+      cost:
+        wall_time: About 40 minutes through the local checks on 19 December 2026.
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Check the quantifiers, strengthen the bounds and distinguish proof dependencies.
+  spend_usd: not tracked
+  notes: >-
+    The maintainer directed the research and presentation. Original development
+    time and aggregate agent time were not tracked. See docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Lean represents strategies by release-closed families of board words.
+    Safe families supply memoryless responses and the reachable boards of
+    any successful history-dependent strategy give such a family.
+    Lean checks finite languages for the cell profiles. The manuscript
+    gives a direct forbidden-set proof for the compact cell. The mixed
+    theorem uses the exact blocking costs, with Mixed.family_iff proving
+    the equivalence for every safe cell with these costs. The profile
+    theorem gives the unrestricted lower factor 7/4. The larger lower
+    factor in the abstract uses separate refill certificates. Regional
+    minimality takes the finite exclusions as hypotheses. Scaling gives
+    pointwise width bounds. Subadditivity with an additive constant gives
+    the general finite-alphabet limit. Historical results are context only.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated review of game semantics, survivor choices and regional exclusions
+    - Automated review of the aligned adversary, mask recurrence and rounding conditions
+  notes: >-
+    Statement review compared the legal moves, threshold offsets, cap
+    quantifiers, finite exclusions and normalization with the manuscript.
+    No independent human review is claimed.
+
+alignment:
+  namespace: Allocation
+  statements:
+    - source: "Section 4 and Question 1"
+      lean: Allocation.limit
+      module: Palomar.Solution
+      status: proved
+      note: Existence, bounds and the criterion for equality at 295/164.
+    - source: "Theorem 9.1"
+      lean: Allocation.geometric
+      module: Palomar.Solution
+      status: proved
+      note: The ordered lengths, predicted expression and strategy at every budget.
+    - source: "Theorem 9.1"
+      lean: Allocation.gap
+      module: Palomar.Solution
+      status: proved
+      note: Spacing 180 separates the prediction by at least j/60.
+    - source: "Section 9.1"
+      lean: Allocation.alphabet
+      module: Palomar.Solution
+      status: proved
+      note: Minimum widths and convergence for every finite alphabet of positive lengths.
+    - source: "Theorem 9.1"
+      lean: Allocation.unbounded
+      module: Palomar.Solution
+      status: proved
+      note: The conjectured expression exceeds the limiting optimum by any prescribed additive amount on a suitable alphabet.
+    - source: "Theorem 1.1 and equation (8.1)"
+      lean: Allocation.finite
+      module: Palomar.Solution
+      status: proved
+      note: Unrestricted finite lower bound from the survivor argument and finite upper bound from regional plans.
+    - source: "Proposition 4.1"
+      lean: Allocation.profile
+      module: Palomar.Solution
+      status: proved
+      note: The survivor inequality for arbitrary thresholds.
+    - source: "Proposition 4.1 and Lemma 5.1"
+      lean: Allocation.narrowest
+      module: Palomar.Solution
+      status: proved
+      note: Minimum width for thresholds (10,10,9).
+    - source: "Proof of Theorem 7.2"
+      lean: Allocation.blocking
+      module: Palomar.Solution
+      status: proved
+      note: Exact obstruction loads in a single safe family.
+    - source: "Question 1 and the companion balancing theorem"
+      lean: Allocation.balance
+      module: Palomar.Solution
+      status: proved
+      note: A strict weighted violation gives a strictly smaller repeating ratio.
+    - source: "Lemma 7.1 and equation (7.1)"
+      lean: Allocation.fixed
+      module: Palomar.Solution
+      status: proved
+      note: Safety in the ordinary game and the weighted list inequality.
+    - source: "Theorem 1.1 and Appendix B"
+      lean: Allocation.lists
+      module: Palomar.Solution
+      status: proved
+      note: Optimal fixed-list width including the exceptional budgets.
+    - source: "Theorem 9.2"
+      lean: Allocation.alignedProfile
+      module: Palomar.Solution
+      status: proved
+      note: The weighted obstruction for arbitrary adaptive aligned policies.
+    - source: "Theorem 9.2"
+      lean: Allocation.alignedGame
+      module: Palomar.Solution
+      status: proved
+      note: An adaptive aligned policy can save at most one position over optimal aligned lists.
+    - source: "Theorem 9.2"
+      lean: Allocation.aligned
+      module: Palomar.Solution
+      status: proved
+      note: Exact optimum for aligned fixed lists.
+    - source: "Theorem 9.3"
+      lean: Allocation.mixed
+      module: Palomar.Solution
+      status: proved
+      note: Exact width for each budget and cap on the number of cells.
+    - source: "Section 9.3"
+      lean: Allocation.compactWidth
+      module: Palomar.Solution
+      status: proved
+      note: Compact upper bound for positive budgets with stronger rounding from budget two.
+    - source: "Theorem 7.3"
+      lean: Allocation.exceptions
+      module: Palomar.Solution
+      status: proved
+      note: Weighted exceptional options for arbitrary thresholds at most the budget.
+    - source: "Theorem 9.4"
+      lean: Allocation.regional
+      module: Palomar.Solution
+      status: proved
+      note: Unconditional construction for every budget.
+    - source: "Theorem 9.4"
+      lean: Allocation.regionalMinimum
+      module: Palomar.Solution
+      status: conditional
+      note: Minimum for additive guarantees assuming localBound and splitBound.
+
+acknowledgements: Lean, Mathlib and the independent kernel checkers.

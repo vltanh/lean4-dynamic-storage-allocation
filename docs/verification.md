@@ -1,10 +1,37 @@
 # Verification guide
 
-Start in the repository root with `bash verify.sh`. The checks use Python assertions, exact integer arithmetic and finite-state certificates. The default run verifies the two unrestricted bounds without the separate exclusion search for the regional optimum. The latter is a computer-assisted exhaustion.
+## Lean and Comparator
+
+Use [Elan](https://github.com/leanprover/elan), Python 3.10 or newer, Bash and GNU coreutils from the repository root. [Lean](../lean-toolchain) and [Mathlib](../lakefile.toml) use `v4.37.1`. [Lake's manifest](../lake-manifest.json) pins the package revisions.
+
+```sh
+lake exe cache get
+lake build
+bash scripts/check.sh
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=Palomar/comparator.json
+```
+
+The [Challenge](../Palomar/Challenge.lean) contains intentional `sorry` proofs for the comparison. The [Solution](../Palomar/Solution.lean) imports the library independently. On Linux the Comparator command uses bubblewrap and the toolchain's NanoDa and Lean kernels. [Audit.lean](../scripts/Audit.lean) loads the proof bodies and checks every declaration in the library and Solution, including private helpers. Its allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+[check.sh](../scripts/check.sh) checks the SHA-256 manifest, reconstructs the cell languages, compares the generated [regional plans](../scripts/plans.py) and [rounding witnesses](../scripts/rounding.py) with the Lean data, and exercises the [Python allocator](allocator.md). The Lean proofs check the data by kernel reduction. [check_sync.py](../scripts/check_sync.py) compares the shared definitions and theorem signatures with the Challenge, verifies the [Comparator list](../Palomar/comparator.json) and checks the audit imports. Use `python3 scripts/check_sync.py --write` to regenerate these from the library and Solution.
+
+The [metadata](../Palomar/formalization.yaml) describes the precise scope of the statements. The manual [preflight workflow](../.github/workflows/palomar_preflight.yml) takes its source from the selected GitHub commit. Local checks do not establish a hosted preflight result.
+
+## Paper and implementation checks
+
+Use Linux, NumPy, a C11 compiler with POSIX threads, g++ with C++17 support and gzip in addition to the tools above. Keep Python and C++ assertions enabled. These commands do not invoke Lean.
+
+```sh
+bash verify.sh
+JOBS=3 bash verify.sh --regional
+```
+
+The default run checks the unrestricted estimates and the regional case index. The regional option includes the full safety games. Omitting `JOBS` uses a single worker. Memory use grows with parallelism.
 
 ## Checking the compact policy by hand
 
-Section 5 of the [main paper](../papers/three_sizes.pdf) proves the compact policy. The [shorter hand proof](../papers/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 6 of the main paper and Section 3 of the short proof share the finite remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
+Section 5 of the [main paper](paper/main.pdf) proves the compact policy. The [shorter hand proof](paper/by_hand.pdf) lists the ten unit marks, pair and triple starts and every forbidden combination on page 2. For units the seven other positions pay for marks excluded by the rules. For pairs the proof forces occupancy in two end intervals and the central six positions. For triples it derives the cheapest ways to hit successive intervals and rules out each affordable completion. This replaces exhaustive state checking for the mathematical guarantee of the width-17 cell. Section 6 of the main paper and Section 3 of the short proof share the finite remainder layouts. The implementation checks below cover the specific C layouts, bit encodings, API and replay behavior.
 
 ## What each check establishes
 
@@ -23,21 +50,21 @@ The gap recurrence for the four- and five-batch arguments is implemented by iden
 
 ## C implementation and case study
 
-The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the [companion](../papers/supporting_results.pdf) derives the capacity and byte comparisons summarized in Section 8.3 of the main paper.
+The default verification runs [systems/check.sh](../systems/check.sh). It regenerates the C tables from the checked C++ masks and layouts, tests all local transitions through volume 11, checks the pool and two first-fit implementations, replays archived SQLite requests and runs a caller-serialized thread test. A fresh SQLite run and the optional sanitizers are documented [separately](../systems/README.md). Timings are observations. Section 5 of the [companion](paper/supporting_results.pdf) derives the capacity and byte comparisons summarized in Section 8.3 of the main paper.
 
 ## Regional optimality
 
-[The search driver](../research/five_batches/regional.py) first enumerates binary layouts up to width 23. It leaves 608 candidate profiles, 413 after dominance and 201 after padding. In the [case index](../research/five_batches/case_index.tsv) each candidate is matched to a tested profile at the same width with equal or weaker obligations. There are 194 distinct checks. If a weaker profile cannot be served, the stronger profile cannot be served either.
+The [search driver](../research/five_batches/regional.py) enumerates binary layouts through width 23 and filters the possible violations by dominance and padding. The [case index](../research/five_batches/case_index.tsv) matches a candidate to an equal or weaker profile at the same width. If the weaker profile cannot be served, neither can the stronger one.
 
-The default run regenerates that list and checks the coverage. To reestablish the exclusions, run one of the two commands in the [five-batch instructions](../research/five_batches/README.md). The consolidated replay solves each of the 201 profiles directly. The staged replay reproduces the 194 recorded exclusions with their original variants.
+The default run checks this coverage. The regional option recomputes the exclusions directly, then runs [exact.py](../research/five_batches/exact.py). That test excludes the missing positive slacks and rules out two complementary profiles serving $(19,18,17)$ in total width 32. These are the finite inputs to [`Allocation.regionalMinimum`](../Palomar/Solution.lean). The [alternative replay](../research/five_batches/README.md) of the case index covers only the nonnegative slack inequality. The unrestricted upper bound and the constructive half of the regional formula need none of these searches.
 
 ## Rebuild the manuscript
 
-Follow the [build instructions](../manuscript/README.md) to regenerate [three_sizes.pdf](../papers/three_sizes.pdf), [supporting_results.pdf](../papers/supporting_results.pdf) and [by_hand.pdf](../papers/by_hand.pdf). The default verification compares the TeX sources for the printed survivor and pair tables to the checked Python inputs, recomputes the patch maxima, checks the 31 fixed-list rows, weight witnesses and layouts in Appendix B, and compares the timing tables to the archived raw measurements. These checks do not require a TeX installation.
+Follow the [build instructions](paper/README.md) to regenerate [main.pdf](paper/main.pdf), [supporting_results.pdf](paper/supporting_results.pdf) and [by_hand.pdf](paper/by_hand.pdf). The default verification compares the TeX sources for the printed survivor and pair tables to the checked Python inputs, recomputes the patch maxima, checks the fixed-list rows, weight witnesses and layouts in Appendix B, and compares the timing tables to the archived raw measurements. These checks do not require a TeX installation.
 
-## Rebuild the three supplemental notes
+## Rebuild the supplemental notes
 
-The original PDF sources use ReportLab and the Lato and DejaVu fonts. See the font paths at the start of each script. Regeneration replaces the PDFs under `papers/`. Rendering may differ across versions. Review the changed pages before updating the manifest.
+The original PDF sources use ReportLab and the Lato and DejaVu fonts. See the font paths at the start of each script. Regeneration replaces the PDFs under `docs/paper/`. Rendering may differ across versions. Review the changed pages before updating the manifest.
 
 ```sh
 for part in hand_proof four_batches five_batches

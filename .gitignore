@@ -12,4 +12,5 @@ __pycache__/
 /research/five_batches/cell3
 /research/five_batches/bar
 /research/five_batches/refined
-/manuscript/build/
+/docs/paper/build/
+/notes/

@@ -1,12 +1,12 @@
 # Two rounds of pairs in online storage allocation
 
-Read [the four-batch paper](../../papers/allocation_four_batches.pdf) for the proof. For a line of H integer positions, peak live volume M, and immovable contiguous blocks of sizes 1, 2 and 3, the certificate gives
+Read [the four-batch paper](../../docs/paper/allocation_four_batches.pdf) for the proof. For a line of H integer positions, peak live volume M, and immovable contiguous blocks of sizes 1, 2 and 3, the certificate gives
 
     275 H >= 482 M - 627.
 
-The [five-batch paper](../../papers/allocation_five_batches.pdf) improves both unrestricted estimates. The new proof separates unrestricted allocation from the 7/4 staged game using a single additional release round between pair batches. The numerical condition on G alone has sharp leading constant 482/275. Other strategies may use information that this test discards.
+The [five-batch paper](../../docs/paper/allocation_five_batches.pdf) improves both unrestricted estimates. The four-batch proof separates unrestricted allocation from the 7/4 staged game using a single additional release round between pair batches. The numerical condition on G alone has sharp leading constant 482/275. Other strategies may use information that this test discards.
 
-This is a computer-assisted proof draft. The checker is separate from the search. The package contains no Lean formalization and has not undergone external review.
+The four-batch certificate is checked outside Lean by a program independent of the search.
 
 ## Verify
 
@@ -22,7 +22,7 @@ bash replay.sh
 * **test.py** checks the score machine and deletion choices directly on every legal board up to width nine. These checks are supplementary.
 * **adversary.py** extracts the first survivors from the certificate by tracing the same choices for every possible incoming state. This yields a guaranteed lower bound and need not attain the exact maximum G. The later deletion sets are obtained by maximizing the inner scores by dynamic programming. Each pass takes linear time in the width after loading the fixed tables. Input boards use one symbol per hole or whole block. A pair is written once and spans two addresses.
 * **demo.py** demonstrates the adversary at M = 929, using the staged layout and first pair plan, then leftmost placement. The example's loss at volume 839 depends on this policy. The theorem holds for every deterministic policy.
-* The demonstration imports the [staged allocator](../hand_proof/staged.py). The adaptive 9/5 policy used for comparison appears on pages 19–22 of the [three-stage paper](../../papers/allocation_hand_proof.pdf).
+* The demonstration imports the [staged allocator](../hand_proof/staged.py). The adaptive 9/5 policy used for comparison appears on pages 19–22 of the [three-stage paper](../../docs/paper/allocation_hand_proof.pdf).
 * **replay.log** records a successful run. The search is optional.
 
 ## Certificate format
@@ -41,4 +41,4 @@ python3 verify.py regenerated.txt
 gzip -dc certificate.txt.gz | cmp - regenerated.txt
 ```
 
-The supplied search regenerated the same decompressed certificate byte for byte in the preparation environment. Search heuristics and enumeration order are unnecessary for verification. Rendering the optional report script requires ReportLab and the font paths at its top. The script writes its PDF into the repository’s papers directory.
+Search heuristics and enumeration order are unnecessary for verification. Rendering the optional report script requires ReportLab and the font paths at its top. The script writes its PDF into `docs/paper/`.

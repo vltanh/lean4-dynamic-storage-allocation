@@ -1,0 +1,268 @@
+\section{Size sets, alignment and exact widths}\label{sec:sharp}
+
+\subsection{Separating the conjectured and attainable factors}
+The failure of equality in Section~\ref{sec:conjecture} persists
+for sets of lengths with arbitrarily many scales.
+
+\begin{theorem}\label{thm:geometric}
+For integers $q\ge4$, $j\ge1$, put
+$B_{q,j}=\bigcup_{0\le i<j}q^i\{1,2,3\}$. Then
+\[
+ P(B_{q,j})=\frac{11j}{6}-\frac{3(j-1)}q,\qquad
+ N_{B_{q,j}}(M)\le \frac{295j}{164}M .
+\]
+At $q=180$ we have $P(B_{q,j})-S(B_{q,j})\ge j/60$.
+In particular $P(B)-S(B)$ is unbounded over finite $B$.
+\end{theorem}
+\begin{proof}
+In increasing order each group contributes $1/2+1/3$ internally.
+A transition from the last length of one group to the first of the
+next contributes $1-3/q$. Including the initial 1 gives the formula.
+
+Use a separate arena for each $d=q^i$. Dividing every block size in
+that arena by $d$ gives peak at most $\floor{M/d}$. Run the unscaled
+allocator at that budget and multiply each returned address by $d$
+relative to the start of the arena. Each occupied position expands
+into $d$ consecutive positions. No new intersection can occur, and a
+release still removes exactly one block. By~\eqref{eq:full} and the
+trivial budgets zero and one, each arena costs at most
+$d(295/164)\floor{M/d}\le295M/164$. Summing proves the bound.
+Finally $11/6-295/164=17/492>2/60$ and $3/180=1/60$.
+Divide by $M$ and pass to the limit. Taking $j>60d$ gives a gap
+strictly greater than any prescribed $d>0$.
+\end{proof}
+
+\subsection{Global alignment}
+Suppose the start of every size-$k$ block must be divisible by $k$.
+A policy may use the entire history to choose among such starts.
+Write $A(M)$ for the least width and $A_f(M)$ for the least width
+under the additional requirement of free choice on fixed lists.
+
+\begin{theorem}\label{thm:align}
+Every aligned profile satisfies $5a+6b+12c\le12n$ in width $n$.
+For $M\ge2$ put
+\[
+ w=\ceil{(23M-30)/12},\quad s=12w+30-23M,\quad
+ t=(0,7,8,0,1,8)_{w\bmod6}
+\]
+with indices starting at zero. Then
+\[
+ w\le A(M)\le A_f(M)=
+ \begin{cases}
+ w & s=t\ \text{or}\ s\ge t+3,\\
+ w+1 & \text{otherwise}.
+ \end{cases}
+\]
+At budget one both widths are one. Both limiting factors are $23/12$.
+\end{theorem}
+
+\begin{proof}
+Cut at all multiples of six. No aligned block crosses a cut.
+For a board $x$ let $D(x)$ consist of all boards obtained by retaining
+an arbitrary subset of its blocks. Let $R_k(x)$ consist of all
+boards obtained by adding disjoint aligned size-$k$ blocks, including
+the choice of adding none. Write $V$ for live volume.
+On each piece of width $r\le6$, for each unit board $u$, the local test is
+\[
+ \min_{s'\in D(u)}
+ \max_{x\in R_2(s')}
+ \min_{y\in D(x)}
+ \max_{z\in R_3(y)}
+ \bigl(5V(u)+6V(x)+12V(z)\bigr)\le12r.
+\]
+This is a finite calculation. Enumerate binary words of length $r$
+for $u$. For a deletion branch independently on keeping or removing
+each occupied block. For a refill inspect the slots $[ik,ik+k)$
+contained in the piece. At each free slot branch on filling or
+skipping it. In the innermost maximum one can simply fill all free
+triple slots. The test in \sm{AlignedGame.lean} enumerates the
+refills and verifies the inequality for every $r$ including zero.
+
+Fill with units to threshold $a$. Apply the minimizing deletion in
+each piece. Refill with pairs until reaching load at least $b$.
+The choices in all pieces are covered by the first maximum even if
+the allocator coordinates them. Apply the next minimizing deletions
+and refill with triples to at least $c$. Summation gives the profile
+inequality, and substitution gives $A(M)\ge w$.
+
+For fixed lists the blocking costs $d_k$ add exactly at the cuts.
+In a piece of width $r$ enumerate all subsets of the admissible
+aligned slots for each size. For each mask compute $d_1$ by counting
+unit marks and $d_2,d_3$ by Appendix~\ref{app:static}. The local test
+in \sm{Aligned.lean} gives
+\[
+ 12r-5d_1-6d_2-12d_3\in t_r+\bigl(\{0\}\cup\{3,4,\ldots\}\bigr),
+ \quad t_r=(0,7,8,0,1,8)_{r\bmod6}.
+\]
+Full pieces have $t_6=0$. Each surplus in the thresholds adds at
+least five to the slack, proving the necessity of the test at $w$.
+
+For sufficiency, concatenate the masks in the following table.
+Digits use the convention of Appendix~\ref{app:static}.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Mask & $(d_1,d_2,d_3)$ & Multiplicity\\\midrule
+\sm{713531}&$(6,3,2)$&12\\
+\sm{600420}&$(0,4,4)$&9\\
+\sm{400400}&$(0,0,6)$&2\\\bottomrule
+\end{tabular}
+\end{center}
+This gives thresholds $(72,72,72)$ in width 138. Prepending the
+group preserves alignment. Adding 72 to $M\ge2$ adds 138 to $w$
+and preserves $s$ and $t$. The base masks for $M=0,\ldots,73$ in
+\sm{AlignedOptimal.lean} pass the alignment and blocking tests at
+the stated widths.
+\end{proof}
+
+\subsection{The last position in a mixture}
+\begin{theorem}\label{thm:rounding}
+In Theorem~\ref{thm:trade}, $H_p(M)=L_p+1$ precisely in the
+following cases. In every other case $H_p(M)=L_p$.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Budget & Condition on the cap\\\midrule
+$M=1$ & Any $p$\\
+$M\equiv4\pmod{10}$ & $M\le10p+4$\\
+$M\equiv9\pmod{10}$ & $M<10p$\\
+$M\equiv25\pmod{30}$ & $M\le10p+5$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+We use a refinement of Lemma~\ref{lem:mask}. If a list in width
+$n$ guarantees $(a,a-1,c)$ then
+\[
+  n\ge a+c\quad\text{when } a=4
+  \quad\text{or when } a=5\text{ and }3\mid n.
+\]
+Here is the finite certificate argument. If $n\le a+c-1$, the
+weighted bound with the actual number $h$ of unit marks gives
+$3h+2(a-1)+6c\le6(a+c-1)$, so $a\le h\le5$.
+In the suffix scan of Appendix~\ref{app:static}, maintain upper
+bounds $u,v$ for the clear-state pair and triple blocking costs.
+Store the remaining coordinates relative to these bounds, and a
+lower bound $C$ for $6n-3h-2u-6v$. The initial clear costs and
+$C$ are zero. When prepending a digit with unit bit $b$, let
+$x,y$ be the increments in the clear costs. Require the next
+relative vectors, shifted by $x,y$, to bound the respective
+recurrence outputs from above. Require
+\[
+                        C'+2x+6y+3b\le C+6 .
+\]
+These tests preserve the bounds by monotonicity. Remember $h,u$
+and $n\bmod3$, allowing the records to be dropped only in states
+with $C\ge2$ whose successors also dispense with them. A sixth
+unit mark cannot occur in a relevant word. Each row has a successor
+for every relevant digit. The terminal tests on all rows are
+\[
+ C\ge0,\qquad
+ (h,u)=(4,3)\ \Longrightarrow\ C\ge1,\qquad
+ (h,u,n\bmod3)=(5,4,0)\ \Longrightarrow\ C\ge2.
+\]
+See \sm{RoundingData.lean}
+and \sm{RoundingCheck.lean}. Since $u\ge a-1$, $v\ge c$, the
+putative width forces $h=a$, $u=a-1$ and $C\le a-4$, a contradiction.
+
+Suppose $q\le p$ cells attain $L_p$. The residual width is
+$n=L_p-17q$. The required thresholds are the positive parts of
+$M-10q,M-1-10q,M-2-9q$. At $M=10i+4$ in the table,
+$L_p=18i+5$. The inequalities $11M-14\le6L_p+2q$ and
+$n\ge M-2-9q$ force $q=i$. Thus $a=4$ and $n=c+3$.
+At $M=10i+9$, $L_p=18i+14$, the same inequalities require
+$q\ge i+1$ and $q\le i$. At $M=30i+25$, $L_p=54i+43$,
+they force $q=3i+2$, so $a=5$, $n=c+4=3i+9$.
+The refinement excludes both residual masks. A single unit needs
+one position.
+
+For the upper bound let $T(M,p)$ denote the proposed formula.
+Substitution gives $T(M,p)=54+T(M-30,p-3)$ for $M\ge32$, $p\ge3$,
+and $T(M,p)=33+T(M-18,p)$ for $M\ge44$, $p<3$. Use the group
+of Section~\ref{sec:compose} and the list period of
+Section~\ref{sec:choice}, respectively. Below 32 a cap above three
+has the same formula as three. Cap zero uses $F(M)$. For the
+remaining cases \sm{MixedUpper.lean} specifies $q$ and a mask and
+checks its residual thresholds by the blocking recurrence.
+\end{proof}
+
+In particular taking $p=M$ gives $5H_p(M)+5\le9M$ for $M\ge2$.
+The local rules matter here only through closure under releases
+and the exact blocking costs, so any cell with these properties
+gives the same formula.
+
+\subsection{Independent regions of bounded width}
+A regional layout partitions the arena into regions of width at most
+23 and covers the required thresholds by summing their profiles.
+Write $R(M)$ for its minimum width. The limitation is on the method
+of guaranteeing service. An unrestricted allocator may coordinate
+choices between distant addresses.
+
+\begin{theorem}[Regional width]\label{thm:regional}
+Put $w=\max\{0,\ceil{(295M-387)/164}\}$, $s=164w+387-295M$.
+Then
+\[
+ R(M)=
+ \begin{cases}
+ w+1 & M\in\{1,4,19\}\ \text{or}\ s\in\{1,2,3,4,8,9\},\\
+ w   & \text{otherwise}.
+ \end{cases}
+\]
+The construction holds unconditionally. The matching lower bound
+uses the finite exclusions below.
+\end{theorem}
+\begin{proof}
+Let $T(M)$ be the displayed width. For $M\ge20$ we have
+$T(M+164)=T(M)+295$. Add the group in Section~\ref{sec:evidence}.
+The table in \sm{Plans.lean} supplies the multiplicities for
+$0\le M\le183$. Its entries are fixed masks and finite languages
+of board words. A zero denotes a hole and a positive letter denotes
+a block of that length. In each language check the empty board,
+closure under replacing a letter $k>0$ by $k$ holes, and existence
+of an inverse replacement whenever the load is below threshold.
+The checks in \sm{CellTrie.lean} use shared suffixes as
+in~\cite[Section~4]{companion}. For each row, add widths and
+thresholds and compare with $T(M)$ and the required profile. These
+are kernel checks in Lean.
+
+For a profile put $\sigma=164n-70a-63b-162c$. The external checks
+in \sm{regional.py} and \sm{exact.py} give the following exclusions.
+\begin{itemize}
+\item For $n\le23$ every feasible profile has
+$\sigma\in S=\{0,5,6,7\}\cup\{10,11,\ldots\}$.
+\item For $9\le n\le23$, feasible profiles of widths $n,32-n$
+cannot sum to $(19,18,17)$.
+\end{itemize}
+To reproduce the tests, bound each coordinate by its width and
+apply Proposition~\ref{prop:width}. First exclude negative slack by
+the search in~\cite[Section~4]{companion}. Test the missing positive
+slacks by enumerating the remaining tuples. For the second exclusion
+one may interchange the regions, so enumerate $9\le n\le16$ and
+test each tuple together with its complement. In each game start
+from candidate boards and discard boards failing a release or
+required insertion until the language stabilizes. No reachable board
+of a successful strategy can be discarded. The companion describes
+the projections used to eliminate cases before this full test.
+
+The set $S$ is closed under addition. For $M\ge2$ the total slack
+$164H+387-295M$ in width $H$ is the sum of the local slacks plus
+the weighted surplus in each threshold. Any positive surplus adds
+at least 63. This proves $H\ge w$ and excludes $H=w$ for the
+indicated missing slacks. At budget one a unit needs space.
+At budget four in width five, after four units either the middle
+unit blocks every triple or the second and fourth units together
+block every pair. Keep just those blockers and request the blocked
+size. Finally at budget 19 the proposed lower width is 32. Take
+regions until the accumulated width first reaches nine. It is at
+most 23 if the last region alone has width at most 15. Otherwise
+take that region alone. Either way both parts have widths between
+nine and 23. Reduce any surplus in their profiles to get exactly
+$(19,18,17)$, contradicting the second exclusion.
+\end{proof}
+
+The Lean statement \sm{regionalMinimum} takes the exclusions as
+hypotheses. The proof of $164N(M)+193\le295M$ for $M\ge2$ uses
+only the construction. The unrestricted lower bound in Lean is
+$4N(M)+9\ge7M$. The stronger lower bound in~\eqref{eq:full} uses
+the successive-refill certificates.

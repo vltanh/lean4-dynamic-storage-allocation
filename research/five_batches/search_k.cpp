@@ -1,5 +1,6 @@
 #define MAIN
 #include "hi.hpp"
+#include <cassert>
 struct St{int a;R x;int count;int to=-1;int next[2]={-1,-1};};
 int main(int argc,char**argv){
   t=atoi(argv[1]);p=atoi(argv[2]);int e=atoi(argv[3]);int cap=atoi(argv[4]);int maxlen=atoi(argv[5]);

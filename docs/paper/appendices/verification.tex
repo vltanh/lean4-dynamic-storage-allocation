@@ -1,0 +1,50 @@
+\section{Reproducibility and proof dependencies}\label{app:verify}
+The accompanying repository is
+\href{https://github.com/vltanh/lean4-dynamic-storage-allocation}{\sm{vltanh/lean4-dynamic-storage-allocation}}. Links below pin the research data and checkers to revision \sm{7780d60326a4}. The manuscript checks compare the printed survivor and pair tables with the proof inputs and reconstruct the timing tables from raw measurements. The Lean library proves the survivor inequality, the unrestricted
+upper bound and the profile balancing criterion. The successive
+refill certificates use separate integer checkers. For the exact
+regional optimum the Lean lower bound assumes the local exclusions
+in the main paper.
+
+\paragraph{Main checks.}
+Run \sm{bash verify.sh} from the repository root on Linux with Python 3.10 or later, NumPy, a C11 compiler, POSIX threads, \sm{g++} with C++17, Bash, gzip and GNU coreutils. Leave assertions enabled. The manifest \sm{SHA256SUMS} binds the proof data and published PDFs. The checks are independent of the heuristic searches used to discover the inequalities.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.30\linewidth}p{.65\linewidth}@{}}
+\toprule
+Statement & Evidence and check\\\midrule
+Staged factor &
+\art{research/hand_proof}{\sm{research/hand\_proof}}.
+\sm{lower.py} and \sm{staged.py} replay the printed inequalities and the crossing cases.\\[3pt]
+Four batches &
+\art{research/four_batches}{\sm{research/four\_batches}}.
+\sm{verify.py} checks a separate certificate for the $G$ bound without slacks.
+\sm{periods.py} computes both repeated row sets.\\[3pt]
+Five batches &
+\art{research/five_batches}{\sm{research/five\_batches}}.
+\sm{machine.py} constructs the transducer. \sm{check\_g.py} checks \sm{g.gz}, colors, graph and potential, then passes its very same transitions to \sm{check\_k.cpp} for \sm{k.gz}.\\[3pt]
+Upper bound &
+\sm{check\_upper.py} checks the language graphs, all fixed target weights, the finite remainders and the group identities. \sm{balance.py} checks the matrices in Theorem~\ref{thm:balance}.\\[3pt]
+Extensions &
+\sm{fixed.py}, \sm{weighted.py} and \sm{independent.py} check the fixed-mask and weighted calculations in the hand-proof directory.\\[3pt]
+Systems &
+\art{systems}{\sm{systems}}. The default checks regenerate the policy tables, validate the local transitions, check the witness arithmetic, replay the recorded traces and test caller-owned locking.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What the lower-bound checks establish.}
+The $G$ check verifies the row updates by componentwise comparisons. The nested check verifies an identity map into a seed for each graph color, then verifies each allowed labeled edge of every outer state. Different entries of a maximum may have different witnesses. A row always uses a single witness across all columns. Only the structure of the comparisons and their inequalities matter. The graph need not be a maximal graph of hard inputs. Neither lower bound relies on excluding any family of allocators by computer search.
+
+\paragraph{Regional exclusion.}
+The default run regenerates the candidate cases and checks the scope and coverage of the recorded exclusions. It does not recompute those exclusions. To recompute them, run \sm{python3 staged.py --replay} in the five-batch directory. The variants use the same descending deletion and insertion tests, with different initial restrictions and projections. For example, in a projection onto pairs and triples, delete all units from a reachable board before continuing. In the unit-only initial test, every subset of the starting units must survive a refill with pairs. Failure even of this necessary test excludes a profile. The \sm{tested} columns of the index allow an exclusion at a weaker profile to certify a stronger one.
+
+Alternatively run \sm{bash verify.sh --regional} from the root. This recomputes the exclusions directly using the consolidated solver.
+The command also runs \sm{exact.py} to exclude the missing slacks
+and the complementary profiles at budget 19. In either version, representing a language by an acyclic graph permits exact unions, intersections and inverse insertions using full node identities. Downward closure removes a word unless every subboard remains. Termination follows because the set of physical boards is finite and the languages decrease. These searches have a substantially larger time and memory cost than checking a feasible policy.
+
+\paragraph{Compact implementation.}
+The first 17-bit field of each cell stores unit starts, the second pair starts, and the third triple starts. With start set $S$, a forbidden set $F$ rules out precisely the candidate that forms its sole missing bit when $|F\setminus S|=1$. For a legal board the current set cannot already contain $F$. The implementation also excludes all overlaps. The maximum post-insertion load is 11, since each threshold is tested before insertion. The checker enumerates the admissible boards through that load, verifies every required extension, and compares the exact available sets from the packed implementation and the direct test. Deletions preserve disjointness and cannot create a forbidden set.
+
+\paragraph{Experimental artifacts.}
+The files in \art{systems/results}{\sm{systems/results}} include the original timing samples and two compressed signed-length traces. A positive length allocates a named object and a negative length releases it. The names do not constrain placement on replay. Run \sm{python3 measure.py} in \sm{systems} for a summary, or give a fresh output directory to rebuild and retime on Linux with the SQLite development library installed. Times are empirical observations, independent of the proof of~\eqref{eq:bytes}.

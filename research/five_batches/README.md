@@ -1,6 +1,6 @@
 # Successive refills in online contiguous storage allocation
 
-This research package studies deterministic online allocation of nonmoving blocks of lengths 1, 2 and 3 with hidden lifetimes. Read [the five-batch paper](../../papers/allocation_five_batches.pdf) for the proof. Both bounds use finite computations. No Lean formalization is claimed.
+This research package studies deterministic online allocation of nonmoving blocks of lengths 1, 2 and 3 with hidden lifetimes. Read [the five-batch paper](../../docs/paper/allocation_five_batches.pdf) for the proof. The [Lean proofs](../../docs/results.md) cover the unrestricted upper bound. The five-batch lower bound uses the external certificates in this directory.
 
 ## Main verification
 
@@ -49,17 +49,20 @@ The separate finite search is computationally heavier. Run it from this director
 ```sh
 python3 regional.py --list
 python3 regional.py 1
+python3 exact.py 1
 ```
 
 The filter enumerates every binary layout up to physical length 23. It retains the least violating triple threshold for each feasible width and pair of smaller-size thresholds. A componentwise weaker profile at the same width suffices for exclusion. If adjoining a certified region gives a violation at a larger width through 23, descending induction eliminates the original profile.
 
-For each of the remaining 201 cases, regional.cpp computes two projected safety games and then a full game if needed. A projected state is reachable by deleting every block of the omitted size. The projection of any reachable set is closed under all remaining obligations. The initial residue limits are necessary because a new batch of just one size must be possible after arbitrary releases. At subsequent steps, demand keeps a word if its live volume is high enough to remove the obligation or an insertion leads into the preceding language. Inward closure keeps a word precisely when every subset of its blocks is accepted. The process terminates because the finite languages decrease. A nonempty fixed point containing the empty board supplies a policy.
+For each remaining case, `regional.cpp` computes two projected safety games and then a full game if needed. A projected state is reachable by deleting every block of the omitted size. The projection of any reachable set is closed under all remaining obligations. The initial residue limits are necessary because a new batch of just one size must be possible after arbitrary releases. At subsequent steps, demand keeps a word if its live volume is high enough to remove the obligation or an insertion leads into the preceding language. Inward closure keeps a word precisely when every subset of its blocks is accepted. The process terminates because the finite languages decrease. A nonempty fixed point containing the empty board supplies a policy.
 
-The search was developed and executed in stages. The supplied replay consolidates them and can take substantial time. The case index records which equal or weaker thresholds were actually excluded in those runs. The programs use ordinary exact enumeration and integer comparisons, with no external solver, tolerance or hash-only state identification.
+The consolidated replay can take substantial time. The case index records which equal or weaker thresholds were actually excluded in those runs. The programs use ordinary exact enumeration and integer comparisons, with no external solver, tolerance or hash-only state identification.
+
+[`exact.py`](exact.py) uses the solver and residue table from `regional.py`. It requires the nonnegative slack bound from that search. It checks the missing slacks 1, 2, 3, 4, 8 and 9 and the complementary profiles of widths summing to 32. This supplies the [regional lower-bound hypotheses](../../docs/results.md#regional-optimum-and-the-local-hypotheses). The integer argument to each script sets the worker count.
 
 ## Recreating the proof document and search
 
-The optional report.py uses ReportLab and the font locations in its header. It writes the PDF into the repository’s papers directory. For the lower searches, run check_g.py, then compile search_g.cpp and search_k.cpp separately using C++17. The Python script machine.py emits the transition table with a dummy one-state graph for the G search. The K search uses input.dat produced by check_g.py.
+The optional report.py uses ReportLab and the font locations in its header. It writes the PDF under `docs/paper/`. For the lower searches, run check_g.py, then compile search_g.cpp and search_k.cpp separately using C++17. The Python script machine.py emits the transition table with a dummy one-state graph for the G search. The K search uses input.dat produced by check_g.py.
 
 ```sh
 g++ -std=c++17 -O3 search_g.cpp -o search_g

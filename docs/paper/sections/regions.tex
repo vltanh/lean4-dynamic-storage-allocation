@@ -1,0 +1,106 @@
+\section{Complementary local policies}\label{sec:regions}
+The adversary in Section~\ref{sec:refill} exploits interactions across requests. The allocator can also benefit from interactions, here by pooling the guarantees of regions with different strengths.
+
+A profile $x=(a,b,c)^{\mathsf T}$ is \emph{feasible in width $n$} if an online policy on $n$ positions can satisfy the threshold obligations of Section~\ref{sec:refill} from the empty board. Sums of feasible profiles are feasible in the sum of the widths. Indeed, when total volume is below a sum of thresholds, some region is below its own threshold for the requested size. Place the block there and return it to the same region on release.
+
+Let $D(m)$ be the least width for equal thresholds $(m,m,m)$. Composition makes $D$ subadditive, and $D(m)$ is finite by separate storage for the three sizes. For $M\ge3$,
+\[
+ D(M-2)\le N(M)\le D(M).
+\]
+The subadditivity lemma gives $\rho=\lim_m D(m)/m=\inf_m D(m)/m$. Hence for each $\varepsilon>0$ some fixed finite region, repeated sufficiently often, attains a factor within $\varepsilon$ of the unrestricted optimum.
+
+\subsection{Three certified regions}
+A \emph{safe language} is a set of board words of a common physical length containing the all-hole board, closed under deleting any whole block, and admitting one insertion back into the language whenever the corresponding threshold requires it. A safe language suffices even if the allocator remembers nothing beyond the board. Conversely, the reachable boards of any successful policy form such a language. If several histories reach the same board, any one witnesses the existence of a successor for each required size.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{crrrrrrr}
+\toprule
+Region & Width & $a$ & $b$ & $c$ & Copies & Safe words & Graph nodes\\\midrule
+$\D$ &17&10&10&9&8&543,649&2,074\\
+$\J$ &23&13&12&13&6&84,374,990&45,825\\
+$\LL$ &21&6&12&14&1&889,008&5,214\\\midrule
+Combined &295&164&164&164&15& &\\\bottomrule
+\end{tabular}
+\caption{Profiles used by the repeating construction. The graph for each type is shared across all copies. The last row sums widths and thresholds with multiplicities.}\label{tab:regions}
+\end{table}
+
+The six copies of $\J$ guarantee six more units than pairs. One $\LL$ has exactly the opposite imbalance. Their combined triple surplus over units pays for the deficit in eight copies of $\D$. This yields equal thresholds 164 in width 295 and proves the asymptotic upper bound.
+
+\paragraph{Verification of Table~\ref{tab:regions}.}
+A directed acyclic graph stores a finite language. Node 0 accepts nothing, node 1 accepts the empty word, and a later node has one child per possible first symbol $0,1,2,3$. A symbol $k$ has width $\max(1,k)$ and load $k$. Verify physical lengths and the empty board directly. At every node the language after symbol $k>0$ must be contained in that after $k$ zeros. Checking this inclusion recursively on pairs of nodes proves closure under deletion at every address.
+
+For each $k$ form $\mathrm{Pre}_k(L)$, the boards from which inserting one block of size $k$ can reach $L$. If $L_i$ is the suffix language after first symbol $i$, the recursion is
+\[
+ \mathrm{Pre}_k(L)=0^kL_k\ \cup\
+ \bigcup_{i=0}^3 i\,\mathrm{Pre}_k(L_i).
+\]
+The base cases (no words or only the empty word) give the empty language. Compute the minimum volume of a word in $L\setminus\mathrm{Pre}_k(L)$ by processing node pairs and adding symbol loads. An empty difference has cost $+\infty$. The three minima for each graph are exactly the three displayed thresholds. The allocator can try possible starts in order until it finds one whose post-insertion word belongs to $L$.
+
+\subsection{Finite budgets and a smaller policy}
+For fixed permitted starts, a digit mask uses bits $1,2,4$ to permit a unit, pair or triple at an address. Put $Z=\sm{60431}$ and $R=\sm{400}$. The latter is a dedicated triple. For $Z$, unit weights $(1,1)$ and pair and triple weights $(2,1)$ on their starts in address order certify $(2,3,3)$. For each target size, every allowed live block meets total target weight at most its own length, so blocking all targets costs at least their total weight. The resulting combinations are
+\[
+\begin{array}{c|r|c}
+\text{combination}&\text{width}&\text{profile}\\ \hline
+\J+2\D&57&(33,32,31)\\
+ Z+\J+\D&45&(25,25,25)\\
+ R+3\D&54&(30,30,30)\\
+ \LL+6\J+8\D&295&(164,164,164).
+\end{array}
+\]
+
+The finite certificate uses the file \sm{tails} for budgets 1 through 49. For $M\ge20$ reduce by 30 until the remainder is between 20 and 49 and restore the removed groups. When $M=33+25i+30j$ for nonnegative integers $i,j$, use the first combination followed by $i$ groups of the second and $j$ of the third instead. It suffices to try $i=0,\ldots,5$. The checker validates the fixed weights and all additional safe languages, then checks the resulting width $h(m)$ and thresholds for $2\le m\le165$. It finds
+\[
+ \min_{2\le m\le165}\{295m-164h(m)\}=193.
+\]
+For $M=164q+m$ in this range of remainders add $q$ copies of the last combination. This preserves the difference and proves the upper half of~\eqref{eq:finite}.
+
+For a smaller implementation write $M=30q+r$, $1\le r\le30$. Use $q$ copies of $R+3\D$ and the fixed layout for $r$ from Appendix~\ref{app:fixed}. Its width is at most $\floor{9r/5}$ throughout that range. The implementation replaces the graph for $\D$ by a different safe set of the same profile, using one allowed-start mask and 27 forbidden sets. The finite check in Appendix~\ref{app:verify} validates this replacement. Hence
+\begin{equation}\label{eq:compact}
+ H_{\rm C}(M)=54q+H_{\rm fixed}(r)\le \floor{9M/5}.
+\end{equation}
+
+\subsection{What small regions can and cannot achieve}\label{sec:regional}
+Call a construction \emph{additive of width at most $s$} if it partitions the arena into independent regions of widths at most $s$ and proves sufficient capacity by summing their profiles. The restriction concerns the proof of service as well as the physical partition. Coordinated rules with a different global invariant are outside this class.
+
+\begin{theorem}[Regional optimum]\label{thm:regional}
+Every feasible profile in width $n\le23$ satisfies
+\begin{equation}\label{eq:dual}
+                70a+63b+162c\le164n .
+\end{equation}
+The optimal limiting factor for additive constructions of width at most 23 is $295/164$. At $M=33+164q$ the minimum in this class is exactly $57+295q$.
+\end{theorem}
+\begin{proof}
+We describe the finite exhaustion separately from its consequence. All thresholds are at most $n$, by repeated requests of one size. If a violating profile exists, some initial layout $U$ of $a$ units satisfies
+\[
+ W_2(U)\le n-b,\qquad W(U)\le n-c,\qquad
+ (T_tW)(U)\le t(n-c)-b\quad(t=2,3,4).
+\]
+These are necessary by the last refill and one preceding pair refill. Enumerate all binary layouts of physical lengths 1 through 23 using the recurrences above. Given $n,a,b$, retain only the smallest violating $c$ since larger thresholds impose stronger obligations. An exclusion at componentwise weaker thresholds covers a stronger candidate of the same width. If adding a known feasible region of width at most 15 gives a violation at a strictly larger width through 23, exclude that larger width first. This gives a descending induction on width.
+
+For each remaining case start with a language containing all reachable boards. Remove a board when a required insertion has no successor in the current language, or when some deletion leads outside it. No reachable board of a winning strategy can be removed, by induction on these operations. Conversely a stable nonempty deletion-closed language contains the empty board and supplies a strategy. One can stop early once all boards of $a$ units disappear. The search also uses two necessary projections. Deleting all units or all triples leaves a reachable board that can continue using the remaining two sizes. The full language must project into the corresponding surviving languages. Volume never exceeds $\max\{a,b+1,c+2\}$, and there are at most $a$ live units.
+
+The staged computation recorded in \sm{case\_index.tsv} excludes the remaining cases by testing equal or weaker profiles. Appendix~\ref{app:verify} describes the staged replay and a direct search.
+
+Summing~\eqref{eq:dual} yields $164H\ge295M-387$ for the ordinary thresholds. Table~\ref{tab:regions} gives equality in the limiting factor. For $M=33+164q$ the lower bound rounds up to $57+295q$, attained by $\J+2\D$ and $q$ repeating groups.
+\end{proof}
+
+\subsection{A necessary and sufficient inequality at every width}
+\begin{theorem}[Balancing]\label{thm:balance}
+The unrestricted limiting factor equals $295/164$ if and only if~\eqref{eq:dual} holds for every feasible profile of every width. A single violation gives an explicit repeating allocator of strictly smaller factor.
+\end{theorem}
+\begin{proof}
+If~\eqref{eq:dual} holds universally, apply it to the whole arena as one region with ordinary thresholds and take the limit. For the other direction let $A$ have columns the profiles of $\D,\J,\LL$ and let $d$ be their row of widths. Put
+\[
+ A=\begin{pmatrix}10&13&6\\10&12&12\\9&13&14\end{pmatrix},\quad
+ B=\begin{pmatrix}-12&104&-84\\32&-86&60\\-22&13&10\end{pmatrix},
+ \quad g=\begin{pmatrix}8\\6\\1\end{pmatrix},\quad d=(17,23,21).
+\]
+Direct multiplication gives $Ag=164\one$, $dg=295$, $AB=164I$ and $dB=(70,63,162)=w$. Suppose that profile $x$ in width $n$ has excess $\delta=wx-164n>0$. Choose an integer $q\ge1$ large enough that $z=qg-Bx$ is nonnegative in every coordinate. This is possible since $g$ is strictly positive. Combine 164 copies of $x$ with the multiplicities $z$ of the three certified profiles. The totals are
+\[
+ 164x+Az=164q\one,\qquad 164n+dz=295q-\delta .
+\]
+Repetition gives a limiting ratio at most $(295q-\delta)/(164q)<295/164$.
+\end{proof}
+
+The balancing proof uses only the three feasible profiles. In particular, it is independent of the search up to width 23. Inequality~\eqref{eq:dualweak} is a universal necessary condition already obtained from the lower-bound argument, but its coefficients do not suffice to prove~\eqref{eq:dual}.

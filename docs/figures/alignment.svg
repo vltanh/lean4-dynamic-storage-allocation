@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 930 316" role="img" aria-labelledby="title desc">
+  <title id="title">Why one more aligned triple fails at peak 36</title>
+  <desc id="desc">Each row shows a repeated six-position pattern. The first piece retains units at 1 and 4, the second a pair crossing the triple boundary, and the third two triples. Every aligned triple slot is blocked at live volume 30.</desc>
+  <defs>
+    <g id="grid">
+      <rect width="384" height="52" rx="4" fill="#f3f6f8" stroke="#b5c4cb" stroke-width="2"/>
+      <path d="M64 0V52 M128 0V52 M256 0V52 M320 0V52" stroke="#b5c4cb" stroke-width="1.5"/>
+    </g>
+    <g id="slot">
+      <path d="M0 7V0H184V7" stroke="#425869" stroke-width="2" fill="none"/>
+    </g>
+  </defs>
+  <rect width="930" height="316" rx="10" fill="white"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#183342" font-size="18">
+    <g text-anchor="middle" font-size="16" fill="#425869">
+      <text x="342" y="27">Triple slot 0–2</text>
+      <text x="534" y="27">Triple slot 3–5</text>
+      <use xlink:href="#slot" x="250" y="37"/>
+      <use xlink:href="#slot" x="442" y="37"/>
+    </g>
+    <g font-weight="bold">
+      <text x="28" y="82">Units</text>
+      <text x="28" y="163">Pairs</text>
+      <text x="28" y="244">Triples</text>
+    </g>
+    <g fill="#425869" font-size="15">
+      <text x="28" y="103">First 36 positions</text>
+      <text x="28" y="184">Next 18 positions</text>
+      <text x="28" y="265">Last 12 positions</text>
+    </g>
+    <use xlink:href="#grid" x="246" y="56"/>
+    <use xlink:href="#grid" x="246" y="137"/>
+    <use xlink:href="#grid" x="246" y="218"/>
+    <g fill="#087568">
+      <rect x="313" y="59" width="58" height="46" rx="4"/>
+      <rect x="505" y="59" width="58" height="46" rx="4"/>
+    </g>
+    <rect x="377" y="140" width="122" height="46" rx="4" fill="#b34a15"/>
+    <g fill="#4e51a4">
+      <rect x="249" y="221" width="186" height="46" rx="4"/>
+      <rect x="441" y="221" width="186" height="46" rx="4"/>
+    </g>
+    <path d="M438 48V280" stroke="#183342" stroke-width="2" stroke-dasharray="5 5"/>
+    <g font-weight="bold" text-anchor="middle" fill="white">
+      <text x="342" y="89">1</text><text x="534" y="89">1</text>
+      <text x="413" y="170">2</text>
+      <text x="342" y="251">3</text><text x="534" y="251">3</text>
+    </g>
+    <g fill="#425869">
+      <text x="663" y="89">× 6 groups</text><text x="663" y="170">× 3 groups</text><text x="663" y="251">× 2 groups</text>
+    </g>
+    <g font-weight="bold" text-anchor="end">
+      <text x="902" y="89">12 live</text><text x="902" y="170">6 live</text><text x="902" y="251">12 live</text>
+    </g>
+    <g font-size="15" fill="#425869" text-anchor="middle">
+      <text x="278" y="299">0</text><text x="342" y="299">1</text><text x="406" y="299">2</text>
+      <text x="470" y="299">3</text><text x="534" y="299">4</text><text x="598" y="299">5</text>
+    </g>
+  </g>
+</svg>

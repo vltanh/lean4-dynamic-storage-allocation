@@ -1,0 +1,42 @@
+name: Lean Action CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the certificates and allocator
+        run: bash scripts/check.sh
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Audit axioms
+        run: |
+          lake env lean scripts/Audit.lean
+      - name: Check the independent statements
+        run: lake env lake comparator --config=Palomar/comparator.json
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the paper
+        working-directory: docs/paper
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra lmodern
+          mkdir -p build
+          for paper in main supporting_results by_hand; do
+            for pass in 1 2 3; do
+              pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$paper.tex"
+            done
+            if grep -E 'undefined references|undefined citations|Overfull' "build/$paper.log"; then exit 1; fi
+          done

@@ -1,6 +1,6 @@
 # A bounded pool for one, two or three contiguous granules
 
-Use this pool when a client knows an upper bound on **rounded live volume** and a failed allocation matters more than typical utilization. It implements the 9/5 construction from [the hand proof, pages 19–26](../papers/allocation_hand_proof.pdf). The smaller theoretical upper bound in the five-batch paper uses a different policy.
+Use this pool when a client knows an upper bound on **rounded live volume** and a failed allocation matters more than typical utilization. It implements the 9/5 construction from [the hand proof, pages 19–26](../docs/paper/allocation_hand_proof.pdf). The smaller theoretical upper bound in the five-batch paper uses a different policy.
 
 ## Interface
 

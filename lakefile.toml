@@ -1,0 +1,19 @@
+name = "ThreeSize"
+version = "0.1.0"
+defaultTargets = ["ThreeSize", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ThreeSize"
+
+[[lean_lib]]
+name = "Palomar"
+roots = ["Palomar.Challenge", "Palomar.Solution"]

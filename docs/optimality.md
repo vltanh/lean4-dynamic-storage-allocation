@@ -52,3 +52,5 @@ Repeating this group yields $\rho\le(295q-\delta)/(164q)<295/164$. This proves t
 ## Consequence within the checked class
 
 For any collection of independent regions of width at most 23 that covers the ordinary thresholds **by adding guarantees**, summing (1) gives $164H\ge295M-387$. At $M=33+164k$, one J and two D regions followed by $k$ full groups attain this lower bound exactly with width $57+295k$. Larger regions or policies that share resources across boundaries are outside that classification.
+
+For general budgets put $w=\max(0,\lceil(295M-387)/164\rceil)$ and $s=164w+387-295M$. The regional minimum exceeds $w$ by one exactly when $M\in\{1,4,19\}$ or $s\in\{1,2,3,4,8,9\}$. [Theorem 9.4](paper/sections/sharp.tex) gives the addition and splitting argument. The [construction](../ThreeSize/Finite.lean) is unconditional. The [exclusion hypotheses](results.md#regional-optimum-and-the-local-hypotheses) are checked by external safety games.
