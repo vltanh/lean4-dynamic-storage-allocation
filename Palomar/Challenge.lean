@@ -7,19 +7,16 @@ public import Mathlib.Data.Finset.Card
 /-!
 # Online allocation of contiguous blocks
 
-A known budget bounds live volume including the arrival. Allocations are
-immediate, blocks never move and future releases are unknown. The reachable
-boards of any winning strategy form a safe family, and selecting a witness
-per insertion gives a strategy. Width counts payload positions.
+The known budget includes the arrival. Blocks never move, and future
+releases are unknown. Reachable boards form a safe family. Selecting a
+witness for each required insertion gives a strategy.
 
-For lengths 1, 2 and 3 the limiting ratio lies between 7/4 and 295/164.
-This refutes Baeza-Yates's conjectured equality at 11/6. Geometrically
-spaced copies give an unbounded additive gap in the predicted factor.
-Fixed lists require every free listed choice to work.
-Global alignment costs 23/12 even for adaptive play.
+For lengths 1, 2 and 3 the limiting ratio lies between 7/4 and 295/164,
+refuting Baeza-Yates's conjectured equality at 11/6. Geometrically
+spaced copies give an unbounded additive gap. Global alignment costs
+23/12 even for adaptive play. Fixed lists allow every free listed choice.
 
-The regional upper bound is unconditional. Only regionalMinimum uses
-external finite exclusions, stated explicitly as localBound and splitBound.
+Only regionalMinimum uses the finite exclusions localBound and splitBound.
 -/
 
 @[expose] public section
@@ -275,6 +272,10 @@ theorem aligned (m : ℕ) :
     IsLeast {n | ∃ x : List ℕ, x.length = n ∧ Fixed.Fits x ∧ Fixed.Aligned x ∧
       Fixed.Safe x 1 m ∧ Fixed.Safe x 2 (m - 1) ∧ Fixed.Safe x 3 (m - 2)}
       (Fixed.alignedOptimum m) := by sorry
+
+theorem alignedPeriod :
+    ∃ f : ℕ → ℕ, (∀ m, IsLeast {n | AlignedFeasible n m (m-1) (m-2)} (f m)) ∧
+      ∃ N : ℕ, ∀ m ≥ N, f (m+72) = f m + 138 := by sorry
 
 theorem mixed (m p : ℕ) :
     IsLeast {n | Mixed m p n} (mixedLower m p + (extra m p).toNat) := by sorry

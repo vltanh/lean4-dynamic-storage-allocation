@@ -114,6 +114,7 @@ The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation}{project re
 
 \input{sections/sharp}
 
+\clearpage
 \section{Open questions}\label{sec:open}
 \begin{question}[The unrestricted constant]\label{q:width}
 Does every feasible threshold profile $(a,b,c)$ in every width $n$ satisfy
@@ -151,6 +152,20 @@ numerical test loses.
 Among families of width $9M/5+O(1)$, what is the smallest possible asymptotic fraction of exceptional options per unit of budget?
 \end{question}
 More precisely, minimize $\limsup_{M\to\infty}|E|/M$ over sequences of families and their exception sets. Theorem~\ref{thm:exceptions} places this quantity in $[1/90,3/10]$. Requiring all exceptions to be units gives $[1/15,3/10]$. A sharper lower bound must account for the possibility that the cheapest obstructions for different request sizes use different blocks.
+
+\clearpage
+\begin{question}[Adaptive alignment]
+For which budgets, if any, does $A(M)=A_f(M)-1$?
+\end{question}
+By Theorem~\ref{thm:align} only the residue classes with
+$s\ne t$ and $s<t+3$ can give a saving. There is a further
+restriction on how the answer can vary within a residue class.
+Prepending the aligned group of width 138 to an adaptive policy
+raises each threshold by 72 and leaves the starts in the original
+arena aligned. Thus $A(M+72)\le A(M)+138$. Since
+$A_f(M+72)=A_f(M)+138$ for $M\ge2$, a saving at any such budget
+persists throughout that progression. In particular the difference
+$A_f(M)-A(M)$ is eventually periodic with period 72.
 
 \begin{question}[Release timing]
 Suppose arrivals are ordered by size and at most $\alpha M$ units may disappear during the pair stage, with earlier blocks held throughout the triple stage. Does the optimal lower limiting factor exceed $7/4$ for every $\alpha>0$?

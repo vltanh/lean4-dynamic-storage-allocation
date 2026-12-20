@@ -17,6 +17,7 @@
     "Allocation.alignedProfile",
     "Allocation.alignedGame",
     "Allocation.aligned",
+    "Allocation.alignedPeriod",
     "Allocation.mixed",
     "Allocation.compactWidth",
     "Allocation.exceptions",

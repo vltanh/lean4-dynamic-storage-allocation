@@ -14,7 +14,7 @@ Start with the [manuscript](paper/main.pdf) for the mathematics, the [result map
 | Cells | [Language checker](../ThreeSize/CellTrie.lean), [D](../ThreeSize/Cell.lean), [blocking witnesses](../ThreeSize/CellExact.lean), [J](../ThreeSize/CellJ.lean), [L](../ThreeSize/CellL.lean), [K and B](../ThreeSize/CellK.lean), [other policies](../ThreeSize/CellExtras.lean) |
 | Equal thresholds and regional widths | [Balancing](../ThreeSize/Balance.lean), [local slack and splitting](../ThreeSize/Regional.lean), [base plans](../ThreeSize/Plans.lean), [finite bounds](../ThreeSize/Finite.lean) |
 | Fixed options | [Packings](../ThreeSize/FixedPacking.lean), [board semantics](../ThreeSize/FixedGame.lean), [blocking scan](../ThreeSize/FixedScan.lean), [inequality](../ThreeSize/FixedInequality.lean), [optimum](../ThreeSize/Fixed.lean), [exceptions](../ThreeSize/FixedExceptions.lean) |
-| Alignment | [Adaptive lower bound](../ThreeSize/AlignedGame.lean), [local list costs](../ThreeSize/Aligned.lean), [optimal lists](../ThreeSize/AlignedOptimal.lean) |
+| Alignment | [Adaptive lower bound](../ThreeSize/AlignedGame.lean), [local list costs](../ThreeSize/Aligned.lean), [optimal lists](../ThreeSize/AlignedOptimal.lean), [adaptive period](../ThreeSize/AlignedPeriod.lean) |
 | Mixtures | [Rounding certificate](../ThreeSize/RoundingCheck.lean), [obstructions](../ThreeSize/Rounding.lean), [lower bound](../ThreeSize/MixedLower.lean), [constructions](../ThreeSize/MixedUpper.lean), [game equivalence](../ThreeSize/MixedGame.lean) |
 
 ## Reproduction

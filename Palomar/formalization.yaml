@@ -9,7 +9,8 @@ project:
     conjectured by Baeza-Yates at 11/6. Geometrically spaced copies give an
     unbounded additive discrepancy. Every free listed start can be made safe
     at limiting factor 11/6, which is optimal for fixed lists. Global alignment
-    costs 23/12 even for adaptive placement.
+    costs 23/12 even for adaptive placement. The optimal aligned width
+    eventually increases by 138 when the budget grows by 72.
     The exact widths cover fixed lists, aligned lists and mixtures with
     adaptive cells. For independent regions of width at most 23 the construction
     holds at every budget. Its minimality assumes finite local slack and
@@ -106,7 +107,7 @@ automation:
         https://github.com/vltanh/formalize-math-paper/tree/768ec76957ee8cfbec4ca0b2c12983c9b8889a9c.
         Lean 4.37.1, Mathlib, Python, C++, pdfLaTeX and Lake Comparator.
       cost:
-        wall_time: About 40 minutes through the local checks on 19 December 2026.
+        wall_time: About 45 minutes through the local checks on 19 December 2026.
         spend_usd: not tracked
         hardware: local machine
       prompting_notes: Check the quantifiers, strengthen the bounds and distinguish proof dependencies.
@@ -218,6 +219,11 @@ alignment:
       module: Palomar.Solution
       status: proved
       note: Exact optimum for aligned fixed lists.
+    - source: "Question 4 on adaptive alignment"
+      lean: Allocation.alignedPeriod
+      module: Palomar.Solution
+      status: proved
+      note: The adaptive optimum eventually increases by 138 per 72 units of budget. The onset and the exact savings remain open.
     - source: "Theorem 9.3"
       lean: Allocation.mixed
       module: Palomar.Solution

@@ -85,6 +85,11 @@ theorem aligned (m : ℕ) :
       (Fixed.alignedOptimum m) :=
   Fixed.aligned_optimal m
 
+theorem alignedPeriod :
+    ∃ f : ℕ → ℕ, (∀ m, IsLeast {n | AlignedFeasible n m (m-1) (m-2)} (f m)) ∧
+      ∃ N : ℕ, ∀ m ≥ N, f (m+72) = f m + 138 :=
+  aligned_eventual
+
 theorem mixed (m p : ℕ) :
     IsLeast {n | Mixed m p n} (mixedLower m p + (extra m p).toNat) :=
   mixed_optimal m p

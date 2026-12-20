@@ -4,6 +4,23 @@
 The failure of equality in Section~\ref{sec:conjecture} persists
 for sets of lengths with arbitrarily many scales.
 
+For a finite set $B$ of positive lengths define
+\[
+ S(B)=\lim_{M\to\infty}N_B(M)/M .
+\]
+To see that this limit exists, take $K=\sum_{b\in B} b$ and
+$C=N_B(2K)$. Separate arenas for each size guarantee finiteness.
+Arenas for budgets $u,v$ can jointly serve any budget $m$ with
+$m+K\le u+v$. Indeed, if neither can take an arrival of length
+$k$ within its budget, the combined volume including that arrival
+exceeds $u+v-k\ge m$. Combine budgets $u$ and $2K$ to serve $u+K$,
+then combine with $v$ to serve $u+v$. Thus
+\[
+ N_B(u+v)\le N_B(u)+C+N_B(v).
+\]
+The function $N_B(m)+C$ is subadditive. The argument of
+Section~\ref{sec:profiles} applies, and $C/m$ tends to zero.
+
 \begin{theorem}\label{thm:geometric}
 For integers $q\ge4$, $j\ge1$, put
 $B_{q,j}=\bigcup_{0\le i<j}q^i\{1,2,3\}$. Then

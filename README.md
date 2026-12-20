@@ -39,6 +39,7 @@ The [Challenge](Palomar/Challenge.lean) states the results in namespace `Allocat
 | `balance`, `limit` | $\rho=295/164$ exactly when every feasible profile satisfies $70a+63b+162c\le164n$. A violation constructs a better allocator. |
 | `fixed`, `lists` | Fixed lists satisfy $3a+2b+6c\le6n$. Their optimum is $\lceil(11M-14)/6\rceil$ for $M\ge2$ except at $M=4$, which needs 6. A unit needs one position. |
 | `alignedProfile`, `alignedGame`, `aligned` | Even adaptive aligned policies satisfy $5a+6b+12c\le12n$. The [exact aligned list width](docs/results.md#exact-rounding-for-aligned-fixed-lists) is at most one position above the adaptive optimum. |
+| `alignedPeriod` | For all sufficiently large budgets the optimal adaptive aligned width satisfies $A(M+72)=A(M)+138$. |
 | `mixed`, `compactWidth` | The [exact width](docs/results.md#exact-rounding-for-mixed-arenas) for lists with at most $p$ adaptive cells gives a leading factor of $11/6-\min(\lambda,1/10)/3$ for $p=\lfloor\lambda M\rfloor$. With enough cells $5H+5\le9M$ for $M\ge2$. |
 | `exceptions` | If every packing within budget of the ordinary options is allowed, width $9M/5+O(1)$ requires at least $M/90-O(1)$ exceptional starts across the sizes. |
 | `regional` | An explicit [width formula](docs/results.md#regional-optimum-and-the-local-hypotheses) works for every budget using independent regions of width at most 23. |

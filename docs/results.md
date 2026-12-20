@@ -49,6 +49,10 @@ Each digit of a [fixed mask](../ThreeSize/FixedDefs.lean) sums bits $1,2,4$ for 
 
 For $M\ge2$ put $w=\lceil(23M-30)/12\rceil$, $s=12w+30-23M$ and let $t$ be entry $w\bmod6$ of $(0,7,8,0,1,8)$, indexed from zero. The final partial cell accounts for at least $t$ of the slack. By [`Fixed.aligned_slack`](../ThreeSize/Aligned.lean) any further loss is at least three. [`Fixed.aligned_optimal`](../ThreeSize/AlignedOptimal.lean) attains $w$ if $s=t$ or $s\ge t+3$, and proves the exact optimum $w+1$ otherwise. At $M=1$ one position suffices.
 
+### Eventual periodicity for adaptive alignment
+
+Write $A(M)$ for the adaptive aligned optimum. Prepending a width-138 group preserves alignment and adds 72 to each threshold. Thus $A(M+72)\le A(M)+138$ for $M\ge2$. The nonnegative integer slack $12A(M)+30-23M$ cannot increase along a residue class modulo 72. Each class reaches its least slack. [`aligned_eventual`](../ThreeSize/AlignedPeriod.lean) gives a common threshold beyond which $A(M+72)=A(M)+138$. A saving over aligned fixed lists persists at every later budget of the same residue. The proof leaves open whether any saving occurs.
+
 ### Exact rounding for mixed arenas
 
 The [mixed model](../ThreeSize/MixedDefs.lean) adds independent guarantees and excludes starts crossing component boundaries. [`Mixed.game_iff`](../ThreeSize/MixedGame.lean) identifies this test with safety for every legal combination of cell and list placements. Each physical cut is unique, so a placement changes exactly one component. Local blocking boards can be concatenated to force each required threshold on the remaining list.

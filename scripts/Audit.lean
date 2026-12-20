@@ -8,6 +8,7 @@ import all ThreeSize.AlignedDefs
 import all ThreeSize.AlignedGame
 import all ThreeSize.AlignedGameDefs
 import all ThreeSize.AlignedOptimal
+import all ThreeSize.AlignedPeriod
 import all ThreeSize.Alphabet
 import all ThreeSize.AlphabetDefs
 import all ThreeSize.AlphabetLimit
