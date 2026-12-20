@@ -1,0 +1,89 @@
+\section{How much freedom can a placement rule allow?}\label{sec:choice}
+The 17-position cell sometimes declines a free start. For example, once $A,H$ are present the pair $B$ is barred even if both its positions are free. We first determine the cost of giving up all such restrictions. We then quantify the effect of restoring them in selected cells and give a necessary condition for arbitrary policies.
+
+\subsection{The cost of a fixed list}
+Write a placement option as $(i,k)$, denoting the interval $[i,i+k)$. A list fixes the offered options before play. For each $k$, let $d_k$ be the smallest volume of a disjoint set of listed options meeting every listed interval of length $k$. If there are no such targets, $d_k=0$. A maximal disjoint packing hits all targets, so the minimum exists. Since one may place every listed unit, $d_1$ equals the number of unit starts.
+
+Every choice of a free listed option works for peak $M$ exactly when
+\begin{equation}\label{eq:block}
+ d_1\ge M,\qquad d_2\ge M-1,\qquad d_3\ge M-2.
+\end{equation}
+Indeed, any violation permits the requester to build a cheapest blocking set, in any order, with a legal request of the blocked size still available. In the other direction a failed request exhibits just such a blocking set.
+
+\begin{lemma}[Fixed lists]\label{lem:mask}
+For any list on $n$ positions,
+\begin{equation}\label{eq:mask}
+                   3d_1+2d_2+6d_3\le6n .
+\end{equation}
+\end{lemma}
+The point of the inequality is that a unit start contributes to $d_1$ but may make it cheaper to obstruct pairs and triples. Appendix~\ref{app:static} proves it by a suffix induction that records only the conditions imposed by intervals crossing a cut. Combining~\eqref{eq:block} and~\eqref{eq:mask} gives $6n\ge11M-14$. The matching layouts and the exceptional cases are in the same appendix, proving the final assertion of Theorem~\ref{thm:unres}.
+
+Here is the repeating part of the construction. In the notation of Appendix~\ref{app:static}, the 15-position list \sm{713560353633531} guarantees $(12,9,6)$. Add three copies of $z$ from Section~\ref{sec:compose} and one dedicated triple. The resulting width is $15+15+3=33$ and all three thresholds are 18. Thus $11/6$ is attained in the limit. The compact allocator saves $M/30-O(1)$ positions compared with the best fixed lists.
+
+\subsection{An exact tradeoff for mixtures}\label{sec:trade}
+Allow up to $p$ disjoint copies of $\cell$ with precisely the local rules of Section~\ref{sec:cell}. The rest of the positions may carry any fixed lists. Each block stays within one component. Inside a copy of $\cell$, offer every insertion preserving its rules. Elsewhere offer every free listed start. The construction must be safe under \emph{every} choice from these offers, including the choice of component. Let $H_p(M)$ be the least sufficient width. There is no restriction on the lengths of the fixed-list components.
+
+\begin{theorem}[Cost of limiting the number of cells]\label{thm:trade}
+For $M\ge1$ and integers $p\ge0$ put
+\[
+ x=\min\{p/3,(M-1)/30\},\qquad
+ L_p=\ceil{\frac{11M-14}{6}-x}.
+\]
+Then $L_p\le H_p(M)\le L_p+1$. Both alternatives occur already at $p=0$.
+In particular, for $\lambda\ge0$,
+\[
+ \lim_{M\to\infty}\frac{H_{\floor{\lambda M}}(M)}{M}
+    = \frac{11}{6}-\frac13\min\{\lambda,1/10\}.
+\]
+\end{theorem}
+
+\begin{proof}
+For a component define $d_k$ using the cheapest legal board admitting no legal insertion of size $k$. These costs add exactly. A global obstruction must obstruct each component, and one can combine cheapest local obstructions. Every subboard of a legal board is legal. Therefore the combined board can be built in any order whenever its total load is within the budget. This proves~\eqref{eq:block} with the summed costs.
+
+For $\cell$ the costs are exactly $(10,10,9)$. The lower bounds are Lemma~\ref{lem:cell}. For the reverse bounds use the following legal boards, in the notation of Section~\ref{sec:cell}.
+\[
+\begin{array}{c|c|c}
+ \text{request blocked}&\text{board}&\text{load}\\\hline
+ 1&ADHIJKLMNQ&10\\
+ 2&XCHJLNY&10\\
+ 3&ADCHKLY&9
+\end{array}
+\]
+Each displayed board misses every forbidden combination and physically hits every target of its size. For example the second board uses pairs at $1,4,14$ and units at $7,9,11,13$.
+
+The cell exceeds the right side of~\eqref{eq:mask} by exactly two. Summing therefore gives $11M-14\le6H+2p$. For a second bound use
+\[
+                      5d_1+3d_2+10d_3\le10n .
+\]
+This follows for lists by multiplying~\eqref{eq:mask} by $5/3$ and decreasing the pair coefficient. For $\cell$ it holds with equality. Summing gives $18M-23\le10H$.
+
+Together these inequalities give $H\ge L_p$, since
+\[
+ \frac{11M-14}{6}-\frac{18M-23}{10}=\frac{M-1}{30}.
+\]
+Take $q=\floor{x}$ groups of width 54 and use optimal fixed lists for the remaining budget $m=M-30q\ge1$. This uses $3q\le p$ cells and width $54q+F(m)$. For $m\ne1,4$ this is $\ceil{(11M-14)/6-q}\le L_p+1$, since $x-q<1$. For $m=1$ or $4$ the bound $10H\ge18M-23$ gives $L_p-54q\ge0$ or $5$, respectively, which suffices since $F(1)=1$ and $F(4)=6$. At $p=0$ the extra position is needed precisely for those two exceptional budgets. Dividing by $M$ proves the limit.
+\end{proof}
+
+The formula also shows why more copies of this cell cannot by themselves improve the factor after one cell per ten units of budget. The second lower bound is independent of $p$. A policy that restricts how component choices depend on one another falls outside this theorem.
+
+\subsection{A necessary condition for arbitrary policies}\label{sec:exceptions}
+We next drop the partition into cells. Let $\mathcal F$ be a family of disjoint boards of load at most $M$ that contains the empty board, is closed under deletion, and admits an insertion in the family for every request respecting $M$. Such a family gives a policy by choosing any admissible insertion. Conversely, all boards reachable under a successful policy form such a family, even if the policy uses its entire history. A history reaching a given board witnesses a possible next placement for each legal request.
+
+Let $\mathcal A$ consist of all options appearing on any board in $\mathcal F$. Call $E\subseteq\mathcal A$ an \emph{exception set} if every disjoint subset of $\mathcal A\setminus E$ of load at most $M$ belongs to $\mathcal F$. Thus every forbidden combination of volume at most $M$ must include at least one option in $E$. Write $e_k$ for the number of size-$k$ options in $E$. This measures a property of placements. It is independent of the amount of memory used to encode the policy.
+
+\begin{theorem}[Exceptions]\label{thm:exceptions}
+Every such family in width $H$ and every exception set satisfy
+\begin{equation}\label{eq:exceptions}
+         6H+3e_1+4e_2+18e_3\ge11M-14 .
+\end{equation}
+Consequently $H\le9M/5+O(1)$ requires $|E|\ge M/90-O(1)$. If only unit options are set aside then $e_1\ge M/15-O(1)$.
+\end{theorem}
+\begin{proof}
+Apply the fixed-list lemma to $\mathcal A\setminus E$. For size $k$ start with a cheapest blocking board of that list, of cost $d_k$. If $d_k\ge M-k+1$ there is nothing to show. Otherwise this board belongs to $\mathcal F$. Request blocks of size $k$ without releases until the load reaches at least $M-k+1$. Every new block must use a distinct option in $E$, because all remaining listed starts of that size were already hit before the first arrival. Hence
+\[
+                       d_k+k e_k\ge M-k+1.
+\]
+Multiply these inequalities by $3,2,6$, respectively, and use~\eqref{eq:mask}. The two consequences follow by substitution.
+\end{proof}
+
+For the construction of Section~\ref{sec:compose}, take $\mathcal F$ to contain all locally legal boards within budget, allowing every legal choice of start. In each $\cell$ the three unit options $A,I,K$ meet every forbidden combination. At least three options are needed for the displayed rules when $M\ge8$, since $BAH$, $XCYIL$ and $GT_1KNQ$ are forbidden and share no option with each other. These are disjoint \emph{as sets of options}, even though some intervals from different sets overlap. Thus the width-54 group needs just nine exceptional unit options. In particular, the upper construction attains $9/5$ with $3M/10+O(1)$ exceptions. With $o(M)$ exceptional options the optimal leading factor is still $11/6$, by~\eqref{eq:exceptions} and the matching fixed lists.

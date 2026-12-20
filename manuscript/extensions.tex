@@ -1,0 +1,93 @@
+\section{The cost of making every free choice safe}\label{app:fixed}
+The region in Table~\ref{tab:regions} of width 17 can forbid certain combinations of individually permissible starts. How much does the ability to do this matter? Fix in advance, for every size, the set of starts at which it may be placed. Require that \emph{every} choice of a free permitted interval preserve the ability to continue on every legal request sequence. A deterministic policy that always picks a particular safe start is under a weaker requirement.
+
+\begin{theorem}\label{thm:fixed}
+The minimum width under this universal choice condition is
+\[
+ H_{\rm fixed}(M)=\ceil{(11M-14)/6}
+ \quad\text{except that}\quad H_{\rm fixed}(1)=1,\ H_{\rm fixed}(4)=6 .
+\]
+\end{theorem}
+\begin{proof}
+For a mask of width $H$, let $d_k$ be the minimum volume of a disjoint family of permitted blocks hitting all permitted intervals of size $k$. Thus $d_1$ is the number of unit starts. Universal safety is equivalent to $d_k\ge M-k+1$ for each $k$. A cheaper blocking family could be requested in any order and followed by a failed request. Conversely any failure gives such a family.
+
+The key finite induction gives
+\begin{equation}\label{eq:fixed}
+                    3d_1+2d_2+6d_3\le6H.
+\end{equation}
+Here are the recurrence and the complete verification procedure for the small invariant in \file{research/hand_proof/fixed.py}{fixed.py}. For $k=2,3$ process a suffix from right to left. Store the minimum additional cost as a vector indexed by $0,1,2,D_1,\ldots,D_{k-1}$. Index zero is unconstrained, 1 or 2 counts initial positions already covered by a block from the left, and $D_i$ requires a hit within the first $i$ positions. The empty suffix has costs zero for the first three entries and infinity for deadlines.
+
+On prepending a digit $a$ let $z=\min_b(b+v_{b-1})$ over permitted lengths $b$, with empty minimum infinity. The new busy entries are $v_0,v_1$. In every other entry take the minimum of $z$ and the cost of skipping. Skipping is impossible at $D_1$. Otherwise shorten the incoming deadline by one, also imposing $D_{k-1}$ if $a$ permits $k$. Use the earliest resulting deadline in $v$, or $v_0$ if none. This exhausts the choices because a block starting here hits all outstanding targets. Starts extending beyond the board are excluded by the mask.
+
+To check~\eqref{eq:fixed}, a row $(C,s,t)$ represents the componentwise lower bound
+\[
+ 6H-3d_1-2v_i^{(2)}-6v_j^{(3)}\ \ge\ C-2s_i-6t_j,\qquad s_0=t_0=0 .
+\]
+Apply the two recurrences to $s,t$, subtract the respective first entries $x,y$ from their vectors, and add $6-3[a\text{ odd}]-2x-6y$ to $C$. This transformation preserves lower bounds because negating each minimum gives a maximum over independent choices. A transformed row $(C',s',t')$ implies a stored row $(E,u,v)$ whenever
+\[
+ C'-E\ge 2\max_i(s'_i-u_i)+6\max_j(t'_j-v_j).
+\]
+Skip coordinates where the subtracted entry is infinite. Starting with the eight legal two-digit endings, the routine \sm{finish()} regenerates 31 rows, verifies the eight initial comparisons and, for each row and each of eight digits, verifies a successor comparison. All stored constants are nonnegative. Reading coordinate $(0,0)$ proves~\eqref{eq:fixed}. Widths zero and one follow directly.
+
+Substitution gives $6H\ge11M-14$. At $M=4$ a width-five board would need at least four unit marks. The middle position cannot be marked since it hits all triples. Units on positions two and four in one-based numbering would then meet all pairs, contradicting $d_2\ge3$. Width one is necessary at $M=1$.
+
+For the matching layouts, \file{research/hand_proof/previous/layouts.txt}{layouts.txt} lists 22 initial masks and a group of width 33 raising all three guarantees by 18. In each component, assign the indicated weights to starts in address order as for $Z$ in Section~\ref{sec:regions}. The verifier checks that any permitted block intersects targets of total weight at most its length, separately for each size. The weights certify the required thresholds, and the widths give the formula since increasing $M$ by 18 adds 33 to the ceiling. For $M>22$ the reduced budget is at least five, so neither exception propagates.
+\end{proof}
+The compact adaptive policy thus saves at least $M/30-O(1)$ positions relative to any universally safe fixed mask.
+
+\section{Larger sizes via weighted markers}\label{app:weighted}
+Write $N(M,h)$ for the unrestricted width when the allowed sizes are all integers from 1 to $h$. A scale change leaves small blocks that occupy only a fraction of a grid unit. The survivor inequality can charge the actual cost of such a block while still using it as an obstruction.
+
+\begin{theorem}\label{thm:grid}
+Let $k\ge0$, $D=2^k$, and $h\ge3D$. For $b\in\{1,4\}$ let $\eps=0$ when $k\le b$ and $\eps=5/2^{b+4}$ otherwise. Then
+\[
+ N(M,h)\ge \left(\frac74+\frac{k}{2}-\eps\right)M
+           -\frac{9D}{2}+\frac94+\frac{k}{2}.
+\]
+The adversary uses only the sizes $1,2,4,\ldots,D,2D,3D$, in this order.
+\end{theorem}
+
+\paragraph{Weighted survivor inequality.}
+Let $s=2^b$. On a line of grid positions place $q$ unit markers, each of cost in $\{0,1/s,2/s,4/s,\ldots,1\}$, with total cost $V$. An occupied zero-cost marker still obstructs a block. For retained markers $S$ and added disjoint pairs $P$ let $L$ be the retained cost plus $2|P|$. In $W^*$ maximize the sum of gap residues modulo three plus the sum of $1-c$ over markers of cost $c$ still present after further deletions. Pairs contribute no bonus. The weighted certificate gives a choice of $S$ such that for every $P$,
+\begin{equation}\label{eq:weighted}
+                       4W^*(S\cup P)-L\ge4q-2V .
+\end{equation}
+
+For completeness we specify the finite induction. Scale costs by $s$. A marker of scaled cost $C$ carries input charge $e=4s-2C$, while an empty position carries zero. Start at $(0,s,2s)$. For a retained symbol of physical length $t$ and scaled cost $f$, replace~\eqref{eq:scan} by
+\[
+ r(j)=\max\{a(j+t),s(j+t)-f\},\qquad w=r(0),\qquad a'=r-w .
+\]
+The second term counts the trailing holes and the bonus for a retained marker. For a hole use $r(j)=a(j+1)$ and $f=0$. Charge $4w-f-e$. A dropped marker or empty position allows a hole or a new pair with $f=2s$. The second position of a pending pair contributes only $-e$. Retaining a marker there is impossible.
+
+Use the suffix-row induction of Lemma~\ref{lem:survivor} with these transitions. The two files \sm{weighted2.json} and \sm{weighted16.json.gz} supply the seed, families and signed source indices. The verifier regenerates every shape, checks domination in every transition, checks that the seed bounds the empty suffix and checks a nonnegative initial column in each family. The respective counts are
+\[
+\begin{array}{c|rrrrr}
+s&\text{clear}&\text{pending}&\text{families}&\text{rows}&\text{row comparisons}\\\hline
+2&21&5&15&27&102\\
+16&414&33&825&4\,380&15\,295 .
+\end{array}
+\]
+This proves~\eqref{eq:weighted} by finite computation. The smaller table is also printed in the supplementary hand-proof notes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:grid}]
+Use the nested grids of Robson~\cite{robson74}. Start with all positions. At level $i$ the spacing is $d=2^i$. Fill with blocks of size $d$ until volume $V_i$ lies in $[M-d+1,M]$. Every live block contains exactly one grid point. To double the spacing, select either parity of grid points by an independent fair coin and free every block missing the selected grid. Every new length-$2d$ block contains exactly one point of that grid. Randomness here only averages legal adversarial branches.
+
+Let $q_i$ be the count after filling and $O_i=dq_i-V_i$. New blocks add zero to $O_i$. Each earlier block survives thinning with probability $1/2$, so the conditional mean of $O_{i+1}$ is $O_i+V_i/2$. Hence
+\[
+ \mathbb E O_k\ge(kM-D+1+k)/2.
+\]
+Project each final block onto its grid point at cost equal to its true length divided by $D$. A block of length $2D$ or $3D$ covers two or three consecutive grid points. Ignoring all other collisions enlarges the allocator's options.
+
+If $k>b$, round costs $1/(2s)$ up to $1/s$ and smaller costs down to zero. Write $A,B$ for the physical volumes rounded up and down. Set both to zero when rounding is unnecessary. The rounded total is $V=(V_k+A-B)/D$. Choose survivors by~\eqref{eq:weighted} and fill with physical blocks of size $2D$. Then $DL\ge M-2D+1-B$. Delete to attain $W^*$ at rounded costs. At true costs the same deletion has waste at least $W^*-B/D$.
+
+Finally fill with blocks of size $3D$. If $g$ is the number of final grid points, the difference between marker occupancy and scaled surviving volume is precisely the bonus. Gap residues are unusable by the new blocks, so
+\begin{align*}
+ Dg&\ge M-3D+1+DW^*-B\\
+   &\ge M-3D+1+Dq_k-DV/2+DL/4-B\\
+   &\ge 7M/4+O_k-4D+7/4-A/2-3B/4 .
+\end{align*}
+Each position belongs to the final grid with probability $1/D$, giving $\mathbb E[Dg]=H$ even at the two boundaries.
+
+If $k>b$, consider the fill at level $k-b-1$. Its new blocks of volume $X$ can eventually contribute to $A$, and its older blocks of volume $Y$ to $B$. We have $X+Y\le M$ and $\mathbb E Y\le M/2$. Each survives the subsequent $b+1$ thinnings with probability $2^{-(b+1)}$. Thus $\mathbb E[A/2+3B/4]\le (M/2+M/8)/2^{b+1}$. Substituting the estimate for $\mathbb E O_k$ proves the bound.
+\end{proof}
+For $3D\le h<4D$ the powers-of-two benchmark at maximum size $2D$ gives leading coefficient $3/2+k/2$. The $s=16$ version improves this benchmark by at least $59/256$ on each such band. It leaves the logarithmic leading coefficient in $h$ unchanged.

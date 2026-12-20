@@ -1,0 +1,216 @@
+\section{Relation to prior work}\label{sec:prior}
+
+\subsection{The allocation game and its two parameters}
+Robson~\cite[pp.~416--418]{robson71} credits R.~L.~Graham with an
+unpublished formulation as a game. Wilson, Johnstone, Neely and
+Boles~\cite{wilson} also trace this formulation to Graham. In this
+game an attacker can withdraw old blocks and present new ones. A
+defender must place all the new blocks. The batch convention gives
+the same optimum as individual requests here. Single arrivals are
+allowed batches, and a defender for single arrivals can process a
+batch in its given order, since each prefix respects the final
+volume bound. We make no such equivalence claim for variants that
+limit the number of batches.
+
+Write $N(M,h)$ for the least width when all lengths $1,\ldots,h$ are
+allowed. In Robson's notation this is $N^*(M,h)$, and our $N(M)$ is
+$N^*(M,3)$. Robson established the existence of a limiting ratio
+for fixed $h$ and proved
+\[
+            N(M,2)=\floor{(3M-1)/2}.
+\]
+His two-size construction keeps units off a periodic set of
+addresses. A crucial change at $h=3$ is that a response to the first
+set of survivors can itself be thinned to obstruct the next size.
+
+There is a second asymptotic question in which the range of sizes
+grows. Robson~\cite{robson71,robson74} obtained logarithmic growth
+in $h$ for sufficiently large $M$. Woodall~\cite{woodall} studied
+linear storage with lengths in an interval and bounded the
+overhead in terms of the ratio of the longest to the shortest
+permitted length. These bounds describe the cost of many scales.
+At fixed $h$ their additive terms matter.
+
+Two parts of Robson's 1974 analysis are particularly relevant.
+First, he also studied a game in which the load \emph{before} a
+request must be below $M$. His decomposition into subarenas
+anticipates composition of equal thresholds. Section~\ref{sec:profiles}
+uses a separate threshold for each size. Second, for requests in
+$\{1,2,4,\ldots,2^j\}$ and $2^j\mid M$, his exact width is
+\[
+                   M(1+j/2)-2^j+1 .
+\]
+His lower bound chooses one of two alternating subgrids and
+retains the blocks meeting it. There is no inclusion of a grid
+of spacing three in a grid of spacing two. Our substitute is to
+measure the residues left in \emph{all} gaps after a further
+deletion. Section~\ref{sec:larger} explains how the grid argument
+can still be used before this last step.
+
+\subsection{The fixed-size benchmark}
+Li, Leong and Quek~\cite[Section~2, Theorem~3]{li} distinguish an
+online factor from an offline factor. Write $N_{\rm LLQ}(h)$ for
+their online $N(h)$, with argument the maximum block size. In our
+notation the argument of $N(M)$ is instead the peak bound. Their
+online summary reads
+\[
+ N_{\rm LLQ}(2)=\frac32,\qquad
+ \frac53\le N_{\rm LLQ}(3)\le\frac{23}{12},\qquad
+ N_{\rm LLQ}(\{1,h\})=2-\frac1h .
+\]
+They cite several earlier works jointly for these statements.
+The reference there to Luby, Naor and Orda gives different
+publication data from the journal record~\cite{luby}. We therefore
+use the 2004 paper as a source for the interval without assigning
+priority for its individual endpoints. Its online synopsis leaves
+the information about departures less explicit than in our game.
+We give direct proofs to put both endpoints in the present model.
+The upper constructions work for every free listed choice.
+
+\begin{proposition}\label{prop:endpoints}
+For lengths $\{1,h\}$, $h\ge2$ fixed, the leading factor is $2-1/h$
+in each of the staged, unrestricted and fixed-list games.
+For lengths $\{1,2,3\}$ there are fixed lists with leading factor
+at most $23/12$.
+\end{proposition}
+\begin{proof}
+Request $M$ units. Keep the $t\ge M/h$ in a most populated
+residue class modulo $h$, then request as many blocks of length
+$h$ as the budget permits. Each such block occupies one position
+in that class. Thus
+\[
+      \ceil{H/h}\ge t+\floor{(M-t)/h},\qquad
+      H\ge M+(h-1)t-O(h).
+\]
+This uses only two stages. In the other direction round $M$ up to
+a multiple of $h^2$. Give $M/h$ cells of length $h$ to both sizes,
+allowing a unit anywhere or one long block. Give $(h-1)M/h^2$
+more cells exclusively to long blocks. Blocking a unit fills all
+mixed cells. Blocking a long block uses at least one position in
+each mixed cell and all positions in every dedicated cell. In both
+cases the load is at least $M$. Total width is $(2-1/h)M$.
+
+For all three lengths round $M$ up to a multiple of $36$. Use
+$M/6$ cells of width six allowing all starts that fit, $M/4$ of
+width three allowing only pairs and triples at the left edge,
+and $M/18$ dedicated triples. In the first kind of cell a board
+blocking pairs must hit three disjoint pairs, and a board blocking
+triples must hit two disjoint triples. Lower bounds on the three
+blocking volumes are therefore $(6,3,2)$, $(0,2,2)$ and $(0,0,3)$,
+respectively. Each coordinate sums to at least $M$, and total
+width is $23M/12$. Rounding in both constructions costs only a
+constant for fixed $h$.
+\end{proof}
+
+At $h=3$ this gives the lower benchmark already with $\{1,3\}$.
+The middle size costs exactly $1/12$ in the staged game. It also
+separates the two placement rules. For $\{1,3\}$ a fixed list loses
+nothing in the limit, whereas for $\{1,2,3\}$ the loss is at least
+$11/6-9/5=1/30$ per unit of peak volume. This comparison follows from the proposition and
+Theorem~\ref{thm:unres}.
+
+\subsection{Which choices does the guarantee cover?}
+At the end of his paper Robson~\cite[p.~499]{robson74} distinguishes
+a bound for all legal placements of his strategy from what a
+particular choice rule might achieve. In his zone construction, the eligible starts for a block depend
+on its size and its position relative to a subdivision of the zone.
+Our fixed-list condition isolates this distinction at maximum size three. The permitted
+intervals can overlap, so fixed lists are more general than
+separate stores for each size. Their constraint is the universal
+quantifier over choices. The cell in Section~\ref{sec:cell} keeps
+that quantifier but changes the list of offers with the live board.
+
+Robson~\cite{robson77} analyzed the worst cases of first-fit and
+best-fit. Luby, Naor and Orda~\cite{luby} used the maximum number
+of concurrent processes as an additional parameter, obtained a
+tight deterministic comparison for first-fit, and studied both a
+coloring strategy and randomization. Such order-of-growth
+comparisons allow different constants at fixed maximum size.
+Section~\ref{sec:compose} compares first-fit on one particular
+family with a uniform upper bound for a different policy.
+It does not determine the worst case of first-fit.
+
+Naor, Orda and Petruschka~\cite{naor} assume the duration of each
+request is known on arrival. Their upper bounds use the range
+of durations and the number of distinct durations simultaneously
+present. Kalyanasundaram and Pruhs~\cite{kp} show that even with
+this information there are substantial competitive lower bounds.
+Here the requester may decide which units to keep after observing
+their addresses. Announcing departure times in advance would
+invalidate that step.
+
+\subsection{Offline allocation and the denominator}
+Garey, Graham and Ullman~\cite{ggu} study bin packing, in which the
+constraint inside a bin is a sum of item sizes. In offline dynamic
+storage allocation each item has a fixed lifetime interval and
+requires a contiguous vertical interval throughout that lifetime.
+The task is to pack the resulting rectangles by vertical translation.
+Gergov~\cite{gergov} gave a factor-three approximation for this
+problem. Narayanaswamy~\cite{narayan} analyzes a
+three-approximation using online interval coloring. The order in
+which intervals are presented to a coloring procedure can be chosen
+by an offline packing algorithm. It need not be their order of
+arrival in the allocation game.
+
+The channel decomposition of Li, Leong and Quek~\cite[Theorem~7]{li}
+gives an offline width bound of $1.7M+13$ for lengths at most three.
+The algorithm can partition blocks using the input lifetimes.
+This extra information explains why its coefficient lies below
+our online lower bound.
+
+For a trace of peak $M$ and maximum size $h$, Buchsbaum et al.~\cite{opt} prove that the minimum offline width satisfies
+\[
+       M\le\opt\le M+O\bigl((h/M)^{1/7}M\bigr).
+\]
+Integral heights can be assumed for integral sizes. Order overlapping
+items by their vertical positions in a feasible packing, and place
+each as low as its predecessors allow, processing by increasing
+bottom coordinate. Induction gives integral coordinates and no
+increase in height.
+
+This result explains how to compare our normalization with a
+competitive ratio. Let $C(M)$ be the infimum over online strategies
+told $M$ of the worst ratio of used width to $\opt$ on traces of
+peak \emph{exactly} $M$. For $h=3$ and some absolute $c$,
+\[
+           \frac{N(M)}{M+cM^{6/7}}\le C(M)\le\frac{N(M)}M .
+\]
+Indeed, any trace of smaller peak extends to one of peak $M$ by
+releasing everything and requesting $M$ units. This cannot decrease
+the high-water mark. Hence the worst width at exact peak has the
+same infimum $N(M)$. The displayed bounds follow by applying the
+offline estimate to each trace, and $C(M)\to\rho$.
+For ordered stages we obtain $\opt=M$ on every trace directly.
+The offline estimate is needed only for this interpretation of the
+unrestricted ratio.
+
+\subsection{Splitting, relocation and implementation}
+The cost-oblivious reallocation model of Bender et al.~\cite{reallocate} permits moving a live object for a price. It can
+keep the footprint close to the live volume while charging for
+relocation. In another direction, Bender et al.~\cite{bender}
+study a growing range of sizes and allow a block to be split.
+With a bound on the aggregate number of live fragments they obtain
+doubly logarithmic overhead in regimes where contiguous requests
+give logarithmic overhead. Here two free intervals
+separated by one live unit remain distinct for the life of that
+unit. Neither relocation nor splitting is allowed.
+
+Wilson et al.~\cite{wilson} distinguish a placement policy from
+the data structures that implement it. For instance, two-level
+segregated fit~\cite{tlsf} uses size classes and bitmaps for bounded
+search. Our C pool uses bitmaps to locate groups with a proved
+insertion guarantee for a given size. Its mathematical guarantee
+counts payload. Section~\ref{sec:systems} charges separately for
+the directory and policy data, and reports workloads on which
+first-fit already uses the peak alone. This distinction also
+motivates the empirical comparison of four allocators on eight
+application workloads by Lamprakos et al.~\cite{lamprakos}.
+An adversarial example establishes a reservation requirement even
+if the same pattern never occurs in the recorded traces.
+
+The results we claim here concern the ordered-stage optimum, the
+improvements at both ends of the reported online interval, and
+the cost of requiring every offered placement to be safe. The
+fixed-size limit, the grid method, and the general distinction
+between a placement rule and its implementation all predate this
+work.

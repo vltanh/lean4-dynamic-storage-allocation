@@ -1,0 +1,197 @@
+\clearpage
+\section{A seventeen-position cell for arbitrary order}\label{sec:cell}
+
+\ifdefined\showlookup
+The proof treats the three request sizes separately. For units we charge each unavailable mark to an occupied position outside the marked set. For pairs there are two special intervals near the ends and a run of five compulsory targets between them. For triples we classify the cheapest ways to hit all remaining targets from a given point.
+\else
+A policy has \emph{profile} $(a,b,c)$ if, from the empty board, it can always accept a unit, pair or triple whenever its occupied volume \emph{before} that arrival is strictly below $a,b,c$, respectively. All releases are allowed. The policy can decline requests beyond its obligations. We will keep the board in a family closed under deletion.
+\fi
+
+\begin{lemma}\label{lem:cell}
+There is a width-17 cell $\cell$ of profile $(10,10,9)$.
+\end{lemma}
+
+\subsection{All the placement rules}
+Number the positions $0$ to $16$. Write $P_i$ and $T_i$ for a pair and triple starting at $i$. Use the following ten unit positions and these names for selected pairs.
+\[
+\begin{array}{c|rrrrrrrrrr}
+\text{unit}& A&D&H&I&J&K&L&M&N&Q\\ \hline
+\text{position}&0&3&7&8&9&10&11&12&13&16
+\end{array}
+\qquad
+\begin{array}{c|rrrrrr}
+\text{pair}& X&B&C&G&R&Y\\ \hline
+\text{start}&1&3&4&6&7&14
+\end{array}
+\]
+Here $M$ in a block pattern is the unit at 12. The permitted starts are
+\[
+ \begin{array}{c|l}
+ \text{pairs}&1,3,4,6,7,8,9,10,11,12,14\\
+ \text{triples}&0,1,3,4,5,6,7,8,9,10,11,13,14 .
+ \end{array}
+\]
+Require disjointness. In addition forbid the following simultaneous occurrences. Juxtaposition means that each named block is present. Braces give alternatives. For example, $CY$ with $ADL\{I,J\}$ forbids exactly the two patterns $CYADLI$ and $CYADLJ$. Only actual blocks count as letters. A pair covering the position of a unit does not count as that unit.
+
+\begin{center}
+\begin{tabular}{@{}cl@{\hspace{2.8em}}cl@{}}
+\toprule
+Larger blocks & Forbidden units & Larger blocks & Forbidden units\\\midrule
+$B$ & $AH$ & $T_3$ & $ANQ\{HK,IK,IL\}$\\
+$G$ & $AQ$ & $T_5$ & $ADKNQ$\\
+$C$ & $ADNQ,\ HIL\{M,N\}$ & $T_6$ & $ADNQ$\\
+$BR$ & $ANQ$ & $GT_1$ & $KNQ$\\
+$GY$ & $AD$ & $GT_{13}$ & $ADK$\\
+$BRY$ & $AL$ & $XT_5$ & $KNQ$\\
+$CY$ & $ADL\{I,J\}$ & $YT_3$ & $AIL$\\
+$XCY$ & $IL$ & $YT_6$ & $ADL$\\
+$XG$ & $DKNQ$ & $XB$ & $KNQ\{H,I\}$\\
+$XC$ & $NQ\{HK,IK,IL\}$ &&\\\bottomrule
+\end{tabular}
+\end{center}
+
+Call a placement \emph{legal} if it meets these conditions. The empty board is legal and releases preserve legality. Take the leftmost legal insertion of a requested size. It remains to show that every legal board below the corresponding threshold admits such an insertion. All arguments will concern just the displayed patterns.
+
+Call a permitted slot \emph{hit} if some live block intersects it. If it is unhit but inserting there would complete a forbidden pattern, call it \emph{barred}. When an insertion fails, every permitted slot of its size is hit or barred. A bar requires all the other blocks of a particular pattern to be present simultaneously.
+
+\subsection{Units by counting positions outside the ten marks}
+The seven unmarked positions are $1,2,4,5,6,14,15$. A block earns one credit per unmarked position it occupies. We show that the number of barred unit positions is at most the total credit. This suffices. If no unit can be inserted and $b$ marks are barred, the other $10-b$ marks are occupied, as are at least $b$ unmarked positions.
+
+Fix the larger blocks. A pattern whose larger blocks are present can bar a unit only when that unit is the sole missing letter of its unit set. If a required unit position is covered by a larger block, ignore that pattern. If one forbidden unit set contains another active forbidden set, the larger set can be ignored too. A single set bars at most one mark.
+
+We use one further observation. With a common set $S$ of unit letters, the three sets
+\[
+              S HK,\qquad S IK,\qquad S IL
+\]
+bar at most two marks in total. If $S$ is incomplete only its missing letter could be barred. If it is complete the live letters among $H,K,I,L$ are independent on the path $H-K-I-L$. One live vertex has at most two neighbors, and two live vertices leave only two others. The same holds on any relabeling and on deleting edges.
+
+\paragraph{Charges to pairs other than $X,Y$.}
+Charge the $B,BR$ rows to $B$. Its one credit suffices because $R$ covers $H$ when present, disabling the $AH$ rule. Charge $G$'s own $AQ$ rule to its one credit. Charge the three rules of the $C$ row to its two credits. If $HIL$ is incomplete the last two rules bar at most one mark together. If it is complete, both $M,N$ are absent and $ADNQ$ can bar only $N$. Pair $R$ needs no credit.
+
+\paragraph{Charges to $X$.}
+Charge the $XB,XC,XG,XT_5$ rows to its two credits. When $B$ is present, $C$ is absent and $D$ is covered. Hence only $KNQ\{H,I\}$ and possibly $KNQ$ remain. If the latter is active it subsumes both longer sets. With $C$ present, $B$ and $T_5$ are impossible. Without $G$ the path observation applies. With $G$, the letter $H$ is covered and the remaining sets have common part $NQ$ and edges $DK,KI,IL$. With neither $B$ nor $C$, at most one of $G,T_5$ is present.
+
+\paragraph{Charges to $Y$.}
+Charge all rows containing $Y$ to its two credits. With $C$ absent at most one of $AD,AL,AIL,ADL$ can be active as a rule from $GY,BRY,YT_3,YT_6$, respectively. Indeed $G,R,T_6$ overlap one another, $T_3$ excludes $B$, and $T_3$ covers $D$.
+With $C$ present only $GY,YT_6,CY,XCY$ remain possible. Either of the first two, if active, subsumes the $CY$ rules. Otherwise there are just $ADLI,ADLJ$ and possibly $IL$. To bar two distinct marks with the first two requires $ADL$ present and $I,J$ absent. Then $IL$ can bar only $I$.
+
+\paragraph{Remaining charges.}
+The $T_3$ row costs at most two by the path observation. The $T_5,T_6,GT_1,GT_{13}$ rows cost at most one each, paid by the indicated triple. The respective triple credits for $T_3,T_5,T_6,T_1,T_{13}$ are $2,2,1,2,2$. This exhausts the rules. Disjointness ensures that all credits count distinct occupied positions.
+
+\subsection{Pairs by disjoint intervals}
+Suppose that no pair can be inserted at volume at most nine. In this subsection a \emph{gap at} a pair means its two positions are both free, so the pair must be barred. Put
+\[
+ U=\{8,9,10,11,12,13\},\qquad
+ O=\{0,3,4,5,6,7,16\}.
+\]
+These sets and the two end pairs $X,Y$ partition the cell. Let $u,o$ count the occupied positions in $U,O$.
+
+Every pair starting from 8 through 12 must be hit, since none is in a forbidden pattern. Thus there are no two consecutive holes in $U$, and $u\ge3$. If positions 8 and 11 are occupied then $u\ge4$, since both $(9,10)$ and $(12,13)$ must be hit. Likewise if 10 and 13 are occupied then $(8,9)$ and $(11,12)$ must be hit, so $u\ge4$. We shall use these two tests even when the occupied positions belong to larger blocks. Finally, a hit on $X$ covers both its positions, by $X,T_0$ or $T_1$. A hit on $Y$ likewise covers both, by $Y,T_{13}$ or $T_{14}$.
+
+\paragraph{Step 1. A gap at $X$ forces a hit on $Y$.}
+The $XCY$ and $XC,XB,XG,XT_5$ rows show that either $Y$ is present or both $N,Q$ are present. In the latter situation, if $Y$ also has a gap, the rows containing $Y$ would have to bar it. Since $X$ is absent, the possibilities reduce to
+\[
+ ADG,\quad ADLT_6,\quad ALBR,\quad AILT_3 .
+\]
+Adding $N,Q$ gives the forbidden subsets $AQG$, $ADNQT_6$, $ANQBR$ and $AILNQT_3$, respectively. Thus at least one end pair is hit.
+
+\paragraph{Step 2. The $XCY$ rule cannot cause an end gap.}
+If it did, $I,L,C$ and the opposite end pair would be present. Hence $u\ge4$, and positions 4 and 5 are occupied. At most one more position of $O$ can be occupied. A gap at $G$ would require one of
+\begin{equation}\label{eq:Gbars}
+ AQ,\qquad ADY,\qquad ADKT_{13},\qquad KNQT_1,\qquad DKNQX .
+\end{equation}
+Each needs at least two positions of $O$ beyond 4 and 5, since $T_1$ covers position 3. Thus $G$ must be hit. The only possible hit costing just one extra position of $O$ is $H$, since $I$ is present. We now have $H,I,L,C$ and $u=4$. To hit $(12,13)$ one of $M,N$ must be present as a unit. Indeed the other two occupied positions in $U$ must give one hit in each of $(9,10),(12,13)$, $L$ prevents crossing in from the left and the only crossing from the right would be $T_{13}$, incompatible with the actual end pair $Y$ or its gap. This contradicts $CHIL\{M,N\}$.
+
+\paragraph{Step 3. Both end pairs are hit.}
+If $X$ has a gap, the remaining possible reasons are in the first column below. Each has $u\ge4$ from $KN$ or $IL$. The two positions of $Y$ are occupied, leaving $o\le3$.
+\[
+\begin{array}{c|l}
+ \text{reason for barring }X & \text{positions already occupied in }O\\\hline
+ KNQT_5&5,6,7,16\\
+ DKNQG&3,6,7,16\\
+ KNQB\{H,I\}&3,4,16\\
+ KNQC\{H,I\},\ ILNQC&4,5,16
+\end{array}
+\]
+In the last two rows both 6 and 7 must be empty. Every reason in~\eqref{eq:Gbars} requires $A,X$ or $T_1$, all absent. Thus $G$ is available, a contradiction.
+
+If $Y$ has a gap, the two positions of $X$ are occupied. By Step 2 the possibilities are
+\[
+\begin{array}{c|c|l}
+\text{reason for barring }Y&\text{positions already occupied in }O&\text{extra constraint}\\\hline
+ ADG&0,3,6,7& C\text{ has a gap}\\
+ ADLT_6&0,3,6,7&u\ge4\\
+ ALBR&0,3,4,7&u\ge4\\
+ AILT_3&0,3,4,5&u\ge4\\
+ ADLC\{I,J\}&0,3,4,5&G\text{ has a gap}
+\end{array}
+\]
+In the middle three rows 8 and 11 are occupied, exceeding the budget. In the other rows $o=4$, so $Q$ is absent. In the first row no rule bars $C$, because $H$ is covered by $G$, and $Q,Y$ are absent. In the last row no rule bars $G$, since $Q,Y,T_{13}$ are absent. This proves the assertion.
+
+\paragraph{Step 4. The middle cannot be blocked.}
+We have $u+o\le5$, so $o\le2$ and $u\ge4$ would imply $o\le1$.
+\begin{itemize}
+\item Suppose $B$ has a gap. A bar by $AH$ uses both outside positions. Then $C$ has a gap and cannot be barred, since $D,Q$ are absent and $IL$ would force $u\ge4$. A bar by $ALRY$ or $ANQR$ also leaves a gap at $C$. Here $R$ covers $H,I$ and $D$ is absent, disabling every bar at $C$. For the remaining bar $KNQX\{H,I\}$, we have $u\ge4$, so $Q$ uses the sole outside position. This leaves a gap at $G$ with no possible bar in~\eqref{eq:Gbars}.
+\item Thus $B$ is hit. If $C$ has a gap, position 3 must be occupied. A bar at $C$ by $ADNQ$ would require three outside positions. The bars $HIL\{M,N\}$ or $NQX\{HK,IK,IL\}$ require $u\ge4$ and a second outside position. The bar by $ILXY$ also gives $u\ge4$, leaving only 3 occupied outside. Thus $G$ is free and unbarred. Finally $ADLY\{I,J\}$ uses 0 and 3. The pair $R$ must be hit, since all its bars require the actual pair $B$, which would intersect the gap at $C$. Hence 8 is occupied, giving $u\ge4$ together with $L$.
+\item Thus $B,C$ are hit. Hitting both uses at least two positions of $\{3,4,5,6,7\}$. Indeed either 3 and 5 are occupied or some block covers 4, where units are forbidden. So $A,Q$ are absent, disabling all bars at $G$. But hitting all three of $B,C,G$ needs at least three positions of that set. A two-position hit would have to use 4 and one of 6 and 7, leaving the block at 4 without an occupied neighbor.
+\end{itemize}
+Every possibility leads to a contradiction. This proves the pair guarantee.
+
+\subsection{Triples by a short covering argument}
+Assume no triple can be inserted at volume at most eight. A gap now means three free positions at a permitted triple start.
+
+\paragraph{First, every triple is hit.}
+Only starts $1,3,5,6,13$ occur in forbidden patterns. We rule out their gaps in turn.
+\begin{itemize}
+\item A gap at $T_1$ needs $KNQG$. Hitting $T_0$ then requires $A$, forbidden with $QG$.
+\item A gap at $T_3$ needs $AILY$ or $ANQ\{HK,IK,IL\}$. Each costs five and includes $A$. Hitting $T_1$ now requires $X$, and hitting $T_4$ requires a block at position 6 of length at least two. These costs exceed eight.
+\item A gap at $T_5$ needs $KNQX$ or $ADKNQ$. Hitting $T_4$ requires $C$ or $B$ to cover 4, but $C$ intersects the gap. Thus $B$ is present, excluding $D$. The cost of $KNQXB$ is seven. To hit $T_6$ we must add $I$, contrary to $XBKNQI$.
+\item A gap at $T_6$ needs $ADLY$ or $ADNQ$. With $D$ present the only possible hit on $T_4$ is $C$. This rules out $ADNQ$. The cost of $ADLYC$ is seven. Hitting $T_7$ requires $J$, contrary to $CYADLJ$.
+\item A gap at $T_{13}$ needs $ADKG$. Hitting $T_{14}$ then requires $Q$, forbidden with $AG$.
+\end{itemize}
+
+\paragraph{Cheap suffixes.}
+The following bounds for hitting the indicated triple and all later permitted triples use only disjointness and the allowed starts. We list all ways to attain the bounds needed below. The cost is the sum of the lengths of the covering blocks.
+\[
+\begin{array}{c|c|l}
+\text{first start}&\text{minimum}&\text{minimizers when needed}\\\hline
+14&1& Q\\
+13&2& NQ,\ Y\\
+11&2& NQ\\
+10&3&\\
+9&3& KNQ,\ LNQ,\ LY\\
+8&3& KNQ\\
+7&4&\\
+6&4& HKNQ,\ IKNQ,\ ILNQ,\ ILY\\
+5&4& HKNQ\\
+4&5& GKNQ\\
+3&6&
+\end{array}
+\]
+Here is a derivation. A block hitting the first triple and ending at position $e$ hits every later triple starting at most at $e$. The rest must cover starts greater than $e$. Conversely, for a listed covering one can check disjointness directly. At 14 only $Q$ costs one. At 13 a unit must be $N$, leaving 14, or $Y$ hits both. At 11 the disjoint triples at 11 and 14 need two positions, uniquely $NQ$ at cost two. At 10 a unit leaves at least two more positions to cover, and a pair leaves at least one. The bound is attained by $KNQ$.
+
+At 9 a unit achieving three must be $K$ or $L$. A pair reaches at most 12, leaving cost at least two. A triple cannot hit 14 as well. At 8 only $K$ reaches 10 at unit cost, and a pair again leaves at least two. At 7 any unit leaves cost three or more, a pair leaves cost at least two and a triple leaves at least one. The set $HKNQ$ attains four.
+
+At 6 and 5 a pair leaves cost at least three and a triple at least two. The units available at 6 are $H,I$ and at 5 only $H$. This gives the stated lists. At 4 no unit is available, and only $G$ among the pairs can leave cost three. A triple leaves at least three. At 3 the only unit $D$ leaves cost five, a pair leaves at least four and a triple at least three. The covering $DGKNQ$ attains six before the forbidden rules are imposed.
+
+\paragraph{Finish at the left end.}
+Only $T_0,T_1,X,A$ can hit $T_0$. We now apply the suffix bounds to these four choices.
+\begin{itemize}
+\item $T_0$ itself leaves cost at least six. With $T_1$ the only affordable completion is $GKNQ$, forbidden with $T_1$.
+\item With $X$ the budget for starts from 3 is six. The first hit must be one of $D,B,C,T_5$. Indeed $T_3,T_4$ would leave cost at least four, and earlier blocks either intersect $X$ or miss 3. The cheapest completions are
+\[
+ \begin{array}{c|l}
+ D&GKNQ\\
+ B&HKNQ\\
+ C&HKNQ,\ IKNQ,\ ILNQ,\ ILY\\
+ T_5&KNQ .
+ \end{array}
+\]
+They are forbidden by the rows $XG,XB,XC$ or $XCY$, and $XT_5$, respectively.
+\item With $A$, the hit on $T_1$ can be $X,T_1,D,B,T_3$. The first two choices exceed eight by the suffix bounds. With $T_3$ each of the four cheapest completions from 6 violates the $T_3$ or $YT_3$ row.
+
+With $B$, we have five left to cover from 5 and cannot use $H$ by $BAH$. A triple would leave at least three further positions to pay for. The only available pairs are $G,R$. After $G$ we need $KNQ$, violating $GAQ$. After $R$ we need $KNQ,LNQ$ or $LY$, violating $BRANQ$ or $BRYAL$.
+
+With $D$, we have six left to cover from 4. The possible first hits are $C,G,T_4,T_5,T_6$. After $C$ each cheapest completion from 6 violates $CADNQ$ or $CYADLI$. After $G$, both $Q$ and $Y$ are prohibited, by $GAQ$ and $GYAD$. Thus $T_{14}$ itself is required. It leaves only one position for the two disjoint triples at 8 and 11. After $T_4$ the remaining budget is too small for start 7. After $T_5$ we require $KNQ$, forbidden by $T_5ADKNQ$. Finally $T_6$ requires $KNQ,LNQ$ or $LY$, violating $T_6ADNQ$ or $YT_6ADL$.
+\end{itemize}
+All cases are impossible. This proves the triple guarantee and completes Lemma~\ref{lem:cell}.\hfill$\square$

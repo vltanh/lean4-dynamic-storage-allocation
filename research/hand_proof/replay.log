@@ -1,0 +1,153 @@
+A 0 1- B1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+A 1 1+ D1 slack 0 0 2 0 4 0 0 0 2 inf inf inf
+A 1 1- D2 slack 0 0 0 0 0 0 0 0 0 0 0 0
+B 0 1- C1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+B 1 1+ A1 slack 3 1 5 1 7 3 3 1 5 inf inf inf
+C 0 1- A1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+C 1 1+ A1 slack 1 1 3 1 5 1 1 1 3 inf inf inf
+D 0 2- E1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+D 0 1- E2 slack 0 0 0 0 0 0 0 0 0 0 0 0
+D 1 1+ F1 slack 2 0 4 0 6 2 2 0 4 inf inf inf
+D 1 2+ F2 slack 0 2 2 0 4 0 4 2 4 inf inf inf
+E 0 1- F1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+E 0 2- F2 slack 0 0 0 0 0 0 0 0 0 0 0 0
+E 1 2+ A1 slack 2 0 4 0 6 2 2 0 4 inf inf inf
+F 0 2- D1 slack 0 0 0 0 0 0 0 0 0 0 0 0
+F 0 1- D2 slack 0 0 0 0 0 0 0 0 0 0 0 0
+F 1 2+ A1 slack 0 0 2 0 4 0 0 0 2 inf inf inf
+All lower-bound inequalities hold.
+rule 4l
+0 20/432 22/353 000/522 22/042
+1 2/032 000/311 2/343 22/142
+2 000/411 002/332 000/121 002/021
+3 2/031 000/511 2/342 22/542
+4 000/010 0000/511 000/321 22/442
+5 2/031 02/331 2/342 22/542
+rule 4h
+0 20/432 22/353 20/142 22/042
+1 2/032 02/332 2/343 22/142
+2 20/432 002/332 20/142 22/442
+3 2/031 20/532 2/342 22/542
+4 02/231 020/532 02/542 22/442
+5 2/031 02/331 2/342 22/542
+rule 8l
+0 0000000/412 000202/152 0000000/122 000202/442
+1 000000/211 0000000/512 000000/522 000202/542
+2 0000000/011 0000002/131 0000000/322 0000002/421
+3 000000/411 0000000/111 000000/121 0000002/521
+4 0000000/411 0000002/131 0000000/121 0000002/421
+5 000000/010 0000000/511 000000/321 0000002/521
+rule 8h
+0 2022/073 000202/152 2220/184 000202/442
+1 00002/232 2022/173 00020/142 000202/542
+2 00022/052 000202/352 2202/584 000202/041
+3 222/073 00022/152 0220/163 20220/362
+4 00022/052 000202/352 0222/584 000202/041
+5 0202/252 00022/152 00002/542 02202/562
+tail [4, 2, 3, 1, 1, 0]
+0 4l slack [0, 0, 2, 0, 0, 0]
+0 8l slack [0, 0, 0, 0, 0, 0]
+tail [14, 7, 9, 5, 5, 0]
+1 4l slack [0, 0, 0, 0, 0, 0]
+1 8l slack [0, 0, 0, 0, 0, 0]
+1 8h slack [0, 0, 0, 0, 0, 0]
+direct splice 8 -3
+patches 8 {(0, 0, 3): 0, (0, 0, 5): -6, (0, 2, 4): -2, (0, 2, 6): -4, (1, 1, 3): 0, (1, 1, 5): -4, (1, 0, 3): -7, (1, 0, 5): -4, (1, 2, 4): -7, (1, 3, 4): -14}
+tail [20, 10, 12, 8, 8, 0]
+2 4l slack [0, 0, 0, 0, 0, 0]
+2 4h slack [0, 0, 0, 0, 0, 0]
+direct splice 4 0
+patches 4 {(0, 1, 3): -6}
+2 8h slack [0, 0, 0, 0, 0, 0]
+tail [0, 0, 0, 0, 0, 0]
+3 4h slack [0, 0, 0, 0, 0, 0]
+3 8h slack [0, 0, 0, 0, 0, 0]
+base 2 E 0 1 0 2 5 6 7 0
+base 3 J 1 0 0 3 6 5 6 0
+base 4 E 0 2 0 4 5 12 16 1
+base 5 E 1 2 0 4 3 5 6 1
+base 6 J 2 1 0 5 4 4 5 0
+base 7 E 1 3 0 6 3 11 15 2
+base 8 E 2 3 0 6 1 4 5 1
+base 9 J 3 2 0 7 2 3 4 1
+base 10 E 2 4 0 8 1 10 14 2
+base 11 G 5 3 0 9 4 10 11 0
+base 12 E 2 5 0 10 1 16 23 3
+base 13 E 7 2 1 10 5 3 6 0
+base 14 G 6 4 0 11 2 9 10 0
+base 15 E 7 3 1 12 5 9 15 1
+base 16 E 8 3 1 12 3 2 5 0
+base 17 J 9 2 1 13 4 1 4 0
+base 18 E 8 4 1 14 3 8 14 1
+base 19 E 9 4 1 14 1 1 4 1
+base 20 E 8 5 1 16 3 14 23 2
+base 21 E 9 5 1 16 1 7 13 2
+base 22 J 10 4 1 17 2 6 12 1
+base 23 E 9 6 1 18 1 13 22 3
+base 24 G 12 5 1 19 4 13 19 0
+base 25 G 13 5 1 19 2 6 9 0
+31 fixed-start rows verified
+23 layout combinations verified
+unit groups verified
+ 1 10
+P3 5 10
+P6 5 10
+P14 7 9
+P4 9 10
+P4 P6 13 10
+P7 2 11
+P6 P7 2 11
+P6 P14 4 10
+P1 8 9
+P1 P6 4 10
+P3 P4 17 10
+P3 P6 1 11
+P3 P4 P6 2 10
+T14 1 U16
+T14 2 P14 U16
+T13 2 U13 P14
+T11 2 U13
+T11 3 U11 U12 P12 U13 T13
+T10 3 U10 U11 U12 P12
+T9 3 U10 U11
+T8 3 U10
+T8 4 U8 U9 P9 U10 P10
+T6 4 U7 U8
+T5 4 U7
+T5 5 P6 U7 P7
+T4 5 P6
+T4 6 P3 P4 T5 P6 T6
+T3 6 U3 P3 P4 T5
+T1 7 U3 P3 T3
+T0 8 U0 P1 T1
+((5,), 'T13', 'T11 T14', 3, [2])
+((6,), 'T6', 'T4 T5 T7 T8', 3, [17])
+((7,), 'T6', 'T4 T5 T7 T8 T9 T10', 4, [4])
+((10,), 'T3', 'T1 T4 T5', 3, [])
+((12,), 'T5', 'T3 T4 T6 T7', 3, [24])
+((7, 12), 'T5 T6', 'T4 T7', 1, [])
+((13,), 'T1', 'T0 T3', 3, [2])
+((18,), 'T5', 'T4 T6 T7', 3, [])
+((6, 18), 'T5 T6', 'T4 T7', 0, [])
+((7, 18), 'T5 T6', 'T4 T7', 3, [])
+((19,), 'T3', 'T1 T4', 3, [])
+((20,), 'T3', 'T1 T4 T5', 3, [])
+((12, 20), 'T3 T5', 'T4', 1, [])
+((21,), 'T3', 'T1 T4 T5', 3, [])
+((12, 21), 'T3 T5', 'T4', 0, [])
+scale 2 clear 21 pending 5
+15 families, 27 rows, 60 transitions verified
+scale 16 clear 414 pending 33
+825 families, 4380 rows, 5775 transitions verified
+11250 lower-bound placements tested by explicit deletion
+scale 2 independent target rows checked 102
+scale 16 independent target rows checked 15295
+131070 exhaustive unit subsets through 16
+143555 total plans verified
+mask cardinalities [(3, 2), (4, 1), (5, 12), (6, 12)]
+114836 admissible packings, 137308 required extensions checked
+Shared mask bytes: 224
+M=36000 adaptive=0 units=65998 cell record bytes=720000
+M=36000 adaptive=1 units=64799 cell record bytes=345960
+492 pools, 5906840 allocations and releases passed
+All checks passed.

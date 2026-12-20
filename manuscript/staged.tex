@@ -1,0 +1,118 @@
+\section{A sharp bound for three ordered stages}\label{sec:staged}
+
+A board $X$ records the physical positions of live units and pairs, with holes elsewhere. A subboard $S\subseteq X$ retains a subset of the blocks at the same addresses. Write $V(X)$ for its occupied volume. Let $\mathcal G(S)$ be its free gaps, including the two ends. Define
+\[
+ R_k(S)=\sum_{I\in\mathcal G(S)} (|I|\bmod k),\qquad
+ W_k(X)=\max_{S\subseteq X} R_k(S),\qquad W=W_3 .
+\]
+After retaining $S$, the additional volume available in triples is exactly $H-V(S)-R_3(S)$. A full triple refill reaches at least $M-2$. Consequently a board that can withstand \emph{every} release before that refill must have $W(X)\le H-M+2$. The converse holds too, since the available volume is divisible by three. Adding blocks can only increase $W$, as they can be deleted.
+
+\subsection{The boundary of a partially scanned board}
+In a board word, $0$ denotes one hole and $b>0$ denotes a whole block of length $b$. For example, $0012000$ has width eight and live volume three. It admits one triple. Deleting the pair leaves gaps of lengths two and five, so it still admits just one triple. With a budget of seven the requester can now ask for two. The worst residue is four, attained by keeping just the unit.
+
+For a prefix $X$ put $A(j)=W(X0^j)$ and $a(j)=A(j)-A(0)$. The functions are periodic modulo three. Initially $a=(0,1,2)$. On appending one symbol $b$, form
+\begin{equation}\label{eq:scan}
+ r(j)=\begin{cases}
+ a(j+1)&b=0,\\
+ \max\{a(j+b),j\}&b=1,2 ,
+ \end{cases}
+ \qquad w=r(0),\qquad a'\!=r-w ,
+\end{equation}
+with cyclic subscripts and $j=0,1,2$. Indeed, deletion turns the block into $b$ holes. Keeping it separates the preceding board from the $j$ trailing holes. Thus $w$ is precisely the increment of $W$. Direct substitution shows that the nine shapes below, indexed from zero, are closed under these transitions.
+\[
+\begin{array}{c|rrrrrrrrr}
+ i&0&1&2&3&4&5&6&7&8\\ \hline
+ a_i(1)&1&1&-1&1&-2&0&0&1&-1\\
+ a_i(2)&2&-1&0&1&-1&1&-1&0&-1
+\end{array}
+\]
+For a common continuation the difference in future increments, starting at $a$ instead of $\tilde a$, is at most
+\begin{equation}\label{eq:delta}
+ \Delta(a,\tilde a)=\max_{0\le j\le 2}\{a(j)-\tilde a(j)\}.
+\end{equation}
+The unnormalized transformations on $A$ are monotone and commute with adding a common constant. Apply them to $a\le\tilde a+\Delta$. This comparison will let us change a placement rule in mid-scan.
+
+\subsection{Choosing survivors before seeing the pairs}
+\begin{lemma}[Survivors]\label{lem:survivor}
+For every binary board $U$ there is a single subset $S$ of its units such that every set $P$ of disjoint pairs avoiding $S$ satisfies
+\begin{equation}\label{eq:survivor}
+ 4W(S\cup P)-V(S\cup P)\ \ge\ 2V(U).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We construct $S$ from right to left while evaluating the waste from left to right. A row for a suffix is a simultaneous lower bound on its remaining score (four times the waste increment, minus placed volume, minus twice the number of input ones). One choice of survivors in that suffix must work in every column and against every pair placement. Columns $0,\ldots,8$ give incoming shapes. A pending column $p_i$ means that a pair was scanned and fully charged at the preceding position, leaving its second position to consume. The only shapes reached after scanning a pair are $0,2,5$.
+
+For input bit $u$, a plus action keeps the unit and forces symbol $1$. A minus action leaves the position available. In a clear column $i$ take the minimum over the allowed symbols ($1$ for plus, $0$ or $2$ for minus) of
+\[
+ 4w-b-2u+v_{\ell},\qquad
+ \ell=\begin{cases}j& b\ne 2,\\p_j& b=2,\end{cases}
+\]
+where $j,w$ are given by~\eqref{eq:scan} from $a_i$, and $v$ is the old row. In column $p_i$ take $v_i-2u$ for minus and $+\infty$ for plus. An impossible completion imposes no lower-bound constraint.
+
+\begin{center}\small
+\begin{tabular}{c*{9}{r}rrr}
+\toprule
+Row&0&1&2&3&4&5&6&7&8&$p_0$&$p_2$&$p_5$\\\midrule
+$A_1$&0&0&$-4$&0&$-6$&$-2$&$-2$&0&$-4$&2&$-2$&0\\
+$B_1$&4&$-2$&$-4$&2&$-8$&0&$-4$&0&$-6$&0&$-4$&$-2$\\
+$C_1$&2&$-4$&$-2$&0&$-4$&0&$-4$&$-2$&$-4$&4&$-4$&0\\
+$D_1$&1&$-1$&$-5$&$-1$&$-7$&$-3$&$-3$&$-1$&$-5$&1&$-3$&$-1$\\
+$D_2$&2&$-4$&$-6$&0&$-10$&$-2$&$-6$&$-2$&$-8$&$-2$&$-6$&$-4$\\
+$E_1$&0&$-6$&$-4$&$-2$&$-6$&$-2$&$-6$&$-4$&$-6$&2&$-6$&$-2$\\
+$E_2$&3&$-3$&$-5$&1&$-7$&$-1$&$-5$&$-1$&$-7$&1&$-5$&$-3$\\
+$F_1$&$-2$&$-2$&$-6$&$-2$&$-8$&$-4$&$-4$&$-2$&$-6$&0&$-4$&$-2$\\
+$F_2$&1&$-3$&$-3$&$-1$&$-5$&$-1$&$-5$&$-3$&$-5$&3&$-5$&$-1$\\\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{c*{6}{c}}
+\toprule
+Old family&$A$&$B$&$C$&$D$&$E$&$F$\\\midrule
+$u=0$&$B:1-$&$C:1-$&$A:1-$&$E:2-,1-$&$F:1-,2-$&$D:2-,1-$\\
+$u=1$&$D:1+,1-$&$A:1+$&$A:1+$&$F:1+,2+$&$A:2+$&$A:2+$\\\bottomrule
+\end{tabular}
+\end{center}
+
+Start with family $A$ on the empty suffix. Its clear entries are nonpositive. Each table entry names the new family and lists the source row and action for each new row in order. Substitution into the recurrence gives equality for each minus transition and componentwise domination for each plus transition. For instance, $A_1$ with $1+$ gives clear entries $(1,-1,-3,-1,-3,-3,-3,-1,-3)$, dominating $D_1$. Induction proves that each row can be realized by its own single set of survivors. At the left end use row 1 except in family $F$, where we use row 2. Column 0 is nonnegative in each case.
+\end{proof}
+
+Request $M$ units, retain the set given by the lemma and fill with pairs to volume at least $M-1$. Equation~\eqref{eq:survivor} forces $W\ge\ceil{(3M-1)/4}$. A final worst deletion and triple refill give the lower bound in Theorem~\ref{thm:stage}. All steps use admissible requests, and a failure before the final refill already suffices.
+
+\ifdefined\showlookup\showlookup\fi
+\subsection{The matching allocator}
+The upper bound must solve the reverse problem. The allocator chooses where units may go. After the requester reveals which units survive, the allocator must prepare \emph{all} pair positions at once, without knowing which pairs will survive to triples.
+
+\begin{lemma}[Pair plan]\label{lem:plan}
+There is a mask of $M$ marked unit positions in width $H=M+b\le\floor{7M/4}+1$ such that for every subset $S$ of the marks one can choose disjoint pairs $P$ avoiding $S$ with
+\begin{equation}\label{eq:plan}
+ V(S\cup P)=T:=M-((M-|S|)\bmod2),\qquad W(S\cup P)\le b+2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The mask consists of a short prefix, $z$ copies of \sm{00000011}, $y$ copies of \sm{0011}, then $x$ dense marks. Its repeating increment has $(x,y,z)=(14,3,2)$, so that 24 new marks cost 42 positions. The dense part is packed greedily from the left wherever two adjacent holes remain. Unpaired holes are isolated.
+
+We construct two paths through the eight- and four-position cells. The low path limits waste. The high path supplies volume. Both paths defer exactly the same boundary positions, so any high prefix can be combined with the corresponding low suffix. Their waste profiles at the cut may differ, and the correction~\eqref{eq:delta} pays for the difference. Begin with the low path. If its load reaches $T$, discard excess pairs. Otherwise switch one step at a time from the left to the high path. At the first crossing of $T$, an intermediate local packing can attain $T$ exactly if needed. This argument requires no monotonicity of the intermediate loads.
+
+Here are the four estimates proved by the explicit tables in Appendix~\ref{app:tables}. Denote the prefix constants there by $(\alpha,\beta,\gamma,\eta)$. The two middle rows are evaluated at load $T\le M$.
+\begin{align*}
+ \text{all low}\qquad 3W &\le 2x+6y+4z+\alpha,\\
+ \text{cross in an eight}\qquad 9W &\le 3M+4x+6y+8z+\beta,\\
+ \text{cross in a four}\qquad 12W &\le 6M+4x+3y+\gamma,\\
+ \text{all high}\qquad V &\ge \floor{(x-1)/2}+3y+4z-\eta .
+\end{align*}
+The first three right sides are strictly below $3(b+3),9(b+3),12(b+3)$ respectively. The fourth is at least $M-1$, hence at least $T$ by parity. Every increment of 24 marks adds 18 to $b$ and changes the right sides by $54,162,209,24$ respectively. It therefore suffices to check 24 starting sizes, as done in the appendix. Integrality gives~\eqref{eq:plan}, since discarding pairs never increases $W$. For $M=1$ a single position suffices.
+\end{proof}
+
+During the unit stage use any free mark. At the first pair request compute the plan once and reuse its pair slots. At the first triple request the live board is a subboard of the plan. For surviving volume $v$ its gaps admit triple volume at least $M-v-2$, hence at least $3\floor{(M-v)/3}$. Partition those gaps into reusable triple slots. A skipped pair stage can be planned just before the triples. These choices require linear planning work at stage changes. They prove the staged upper bound.
+
+\paragraph{Offline optimum.}
+In an arena of the actual peak size, plan the units present at pair entry. Put those surviving to triples flush left and the others flush right. In the intervening gap place pairs surviving to triples against the left group. At triple entry the survivors occupy one prefix. Each prescription of end-of-stage survivor slots can be realized by first simulating that stage and then permuting the labels of its equal-sized slots for its \emph{entire} duration. This is an offline placement, with no move during play. The same argument permits empty stages.
+
+\subsection{Robustness of the staged bound}\label{sec:forecast}
+\paragraph{Unknown peak.}
+Open consecutive independent unit boards of budgets $1,3,\ldots,2j-1$, opening a new one only upon exhausting all marked slots. For running peak $M$, the total budget $K=j^2$ satisfies $K\le M+2j$ and $j\le 1+\sqrt M$. Alternating the rounding costs of the odd budgets gives total width at most $7K/4+j/2$. At pair entry, if $v$ units survive, the independent plans offer at least $K-v-j$ pair volume. Exhaust these slots before extending a consecutive tail by pairs. Its length $t$ is at most $\max\{0,M-K+j\}$, by considering the last extension.
+
+The main boards have total waste at most $3K/4+5j/2$. In the tail, $p$ surviving pairs leave $p+1$ even gaps totaling $t-2p$. Applying $g\bmod 3\le(g+2)/2$ gives tail waste at most $t/2+1$. Merging adjacent gaps cannot increase their summed residues. The total waste is therefore at most $3M/4+4j+1$. Recycle all triple slots before extending the arena. At an extension its width equals the live load plus the original gap residues. The previous stages used at most $7K/4+j/2+t\le7M/4+4j$, so the resulting prefix bound is $7M/4+4\sqrt M+5$.
+
+\paragraph{Limited early releases.}
+Suppose the total earlier-size volume freed between first and last arrivals of later sizes is bounded by $R>0$. Reserve $R+3$ additional positions. Use normal slots first. If $r$ units disappear during pairs, at most $2\ceil{r/2}\le r+1$ overflow positions are needed from the left. Plan triples from the remaining main-board blocks. If earlier volume $s$ disappears during triples, at most $3\ceil{s/3}\le s+2$ extra positions are needed from the right. These inequalities follow at the last extension of each reserve, even if some overflow pairs remain at triple entry. The reserves fit because $r+s\le R$. Thus a sublinear early release budget does not change the leading factor.

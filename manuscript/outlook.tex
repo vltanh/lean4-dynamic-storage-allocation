@@ -1,0 +1,191 @@
+\section{Further bounds and an implementation}\label{sec:evidence}
+The hand proofs give a construction small enough to implement
+directly and two exact comparisons. To locate the unrestricted
+optimum more precisely we also studied additional release rounds
+and larger cells. We record the results and their dependencies
+here. The finite certificates, exclusion search and experiments
+are documented separately in~\cite{companion}.
+
+\subsection{Further bounds for arbitrary order}
+For $M\ge2$ the computer-assisted bounds of~\cite[Sections~3--4]{companion}
+are
+\begin{equation}\label{eq:full}
+ \ceil{\frac{4\,820\,964M-6\,271\,287}{2\,750\,548}}
+ \le N(M)\le\floor{\frac{295M-193}{164}}.
+\end{equation}
+Dividing by $M$ gives~\eqref{eq:assisted}. The strict inequalities
+there have different explanations.
+
+\paragraph{One extra release round.}
+Request a batch of units, two batches of pairs and finally a batch of triples. Between consecutive batches the requester can keep any subset of the live blocks. A round may release many blocks. The certificate in the report forces $275H\ge482M-627$. This gives an increase of $3/1100$ over $7/4$ in the lower factor. For example, take $M=929$. The staged construction needs at most 1,626 positions and the four batches require at least 1,627.
+A third pair batch yields the lower endpoint of~\eqref{eq:assisted}.
+The improvement is small, about $1.27\cdot10^{-6}$, but the two
+arguments have different content. Periodic unit layouts attain the
+limiting value of the four-batch numerical test. Passing that test
+does not produce a strategy. The next certificate constrains the
+second response using the first response on the \emph{same} board.
+For every feasible profile in width $n$ it gives
+\[
+       1\,190\,205a+990\,231b+2\,640\,528c\le2\,750\,548n.
+\]
+Putting $(a,b,c)=(M,M-1,M-2)$ gives the lower bound in~\eqref{eq:full}.
+
+The four-batch separation still occurs on traces that fit their peak offline. At the end of the first pair batch, place the blocks that will survive to triples on the left, those surviving just the next release on the right and the rest between. Initial units that leave before the first pair can use any positions unoccupied by surviving units at that earlier time. The next release leaves a single gap. Insert second-batch pairs there, putting those surviving to triples first from the left. At triple entry the survivors form a prefix.
+
+\paragraph{More profiles.}
+The upper certificate combines eight copies of $(10,10,9)$ in width 17, six of $(13,12,13)$ in width 23 and one of $(6,12,14)$ in width 21. These sum to $(164,164,164)$ in width 295. The additional profiles place different demands on the three sizes, which explains why Theorem~\ref{thm:trade} does not apply to this mixture. A separate exhaustive calculation establishes optimality for independent regions of width at most 23 whose guarantees are added. In this class the finite optimum at $M=33+164q$ is $57+295q$
+for $q\ge0$. Two width-17 regions and one width-23 region meet
+$(33,32,31)$ with width 57. Each full group then adds 164 to each
+threshold. For the matching lower bound, the exclusion search
+verifies the inequality of Question~\ref{q:width} in each width
+through 23. Summing it gives $164H\ge295M-387$ and the required
+integer bound. The two endpoints of~\eqref{eq:full} need no such
+optimality search.
+
+\subsection{Larger request sizes}\label{sec:larger}
+Let $D=2^k$ for an integer $k\ge0$ and $h\ge3D$. Appendix~C
+of~\cite{companion} gives the computer-assisted estimate
+\[
+ N(M,h)\ge
+ \left(\frac74+\frac{k}{2}-\varepsilon_k\right)M
+ -\frac{9D}{2}+\frac94+\frac{k}{2},
+ \qquad
+ \varepsilon_k=
+ \begin{cases}
+ 0& k\le4,\\
+ 5/256& k>4.
+ \end{cases}
+\]
+The requester uses $1,2,4,\ldots,D,2D,3D$. On the grid of spacing
+$D$, a surviving block of size $s\le D$ covers one marker but costs
+only $s/D$ in grid units. A weighted version of
+Lemma~\ref{lem:survivor} credits the difference $1-s/D$ when that
+marker is retained. This permits the last two refill sizes to be
+$2D$ and $3D$. For $3D\le h<4D$ the resulting coefficient exceeds
+Robson's power-of-two lower benchmark $3/2+k/2$ by at least
+$59/256$. This is an additive improvement on these bands of $h$.
+Shen and Peterson's weighted buddy method~\cite{buddy} already
+uses both powers of two and three times powers of two as size
+classes. Here the bound applies to every placement policy,
+regardless of alignment or splitting rules for free space.
+
+\subsection{Provisioning versus observed use}\label{sec:systems}
+The compact construction has a direct C11 implementation. Each 17-position cell uses three 17-bit fields to indicate which starts are occupied. To test one of the forbidden sets, compute its missing bits. Exactly one missing bit disallows that insertion. Spare bits in the 64-bit words record cell loads and availability of the dedicated triple. A two-level bitmap locates a group with capacity. The implementation uses the same 54-position groups and a different, separately checked remainder table. Its payload bound is $\floor{9M/5}$. These choices allow constant bounded work over its supported range.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{.96pt}
+\scalebox{.94}{\begin{picture}(384,36)
+\color{black!12}\put(0,19){\rule{368.64pt}{13pt}}
+\color{accent}
+\multiput(8,19)(12,0){18}{\rule{3.65pt}{13pt}}
+\multiput(224,19)(16,0){6}{\rule{7.49pt}{13pt}}
+\multiput(312,19)(12,0){6}{\rule{10.85pt}{13pt}}
+\color{ink}
+\put(0,15){\line(1,0){214}}\put(216,15){\line(1,0){94}}\put(312,15){\line(1,0){72}}
+\put(0,1){\makebox(216,10){\small 18 units}}\put(216,1){\makebox(96,10){\small 6 pairs}}
+\put(312,1){\makebox(72,10){\small 6 triples}}
+\end{picture}}
+\caption{First-fit with $M=54$ and 96 positions. Dark blocks are live. The first 78 positions contain 24 gaps of length two. The seventh triple fails with 48 positions free. A full replay needs 102 positions. Theorem~\ref{thm:unres} guarantees that 96 positions suffice for every admissible trace under the compact policy.}\label{fig:ff}
+\end{figure}
+
+\paragraph{What fits in a pool?}
+The example in Figure~\ref{fig:ff} illustrates the distinction between payload and total storage. At this small budget, saving six granules of 64 bytes recovers just 384 bytes. The control data and policy tables cost 1,048 bytes on the measured 64-bit ABI. Including them makes the pool 664 bytes larger than the payload alone under first-fit on this trace.
+
+For larger pools the tables are shared by all groups. With $q=\floor{(M-1)/30}$ groups and one remainder, the measured control space in bytes is
+\[
+  \underbrace{64}_{\text{header}}+
+  \underbrace{24q}_{\text{groups}}+
+  \underbrace{16\ceil{q/64}}_{\text{directories}}+
+  \underbrace{944}_{\text{tables}} .
+\]
+At $M=2,700$ the implementation reserves 4,859 granules. Including 3,176 bytes of control data gives 314,152 bytes. Section~\ref{sec:compose} forces first-fit to use at least $5,100\cdot64=326,400$ payload bytes on one trace. This comparison charges no metadata to first-fit and omits code, call stacks, application handles and synchronization for both policies. The companion shows that the strict saving holds for every supported budget from 256 through 122,910 at granule sizes of at least 64 bytes, using a witness for each budget.
+
+\paragraph{What happens on recorded workloads?}
+We tested a single-threaded SQLite 3.46.1 overlay using the memory-method interface~\cite{sqlite}. Allocations up to 192 bytes rounded to one, two or three 64-byte granules. Larger requests used the stock allocator. We calibrated the small-object budget on each workload. The Table workload indexed and updated an in-memory table of 4,096 rows. Cache added repeated statement preparation and execution. The table shows medians and interquartile ranges over 15 paired trials, each timing five open-to-close runs per configuration. Full timing samples and replay traces accompany the report.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Workload & Small allocations & Stock, ms & Overlay, ms\\\midrule
+\loadrows sqlite.tex
+\bottomrule
+\end{tabular}
+\end{center}
+On both recorded traces first-fit used only the peak. The overlay was about $16\%$ slower on Cache by ratio of medians. The two workloads do not establish a general throughput gain. The practical reason to consider this policy is a dedicated pool with a defensible peak budget that must serve every admissible history.
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation}{project repository} includes the sources, the companion report and executable checks. The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation/tree/2b8bfb662d48b799d610f206f4c8a5a41e88d69d}{archived revision} fixes the underlying certificates and measurements. The default command \sm{bash verify.sh} checks both endpoints of~\eqref{eq:assisted}. Only the assertion of regional optimality needs a separate exclusion search. No measurements enter any space bound expressed in positions.
+
+\clearpage
+\section{Open questions}\label{sec:open}
+\begin{question}[The unrestricted constant]\label{q:width}
+Does every feasible threshold profile $(a,b,c)$ in every width $n$ satisfy
+\[
+                     70a+63b+162c\le164n\,?
+\]
+\end{question}
+An affirmative answer would give $\rho=295/164$ by applying the inequality to $(M,M-1,M-2)$ in the whole arena. The converse has a useful constructive form. Put the three profiles of Section~\ref{sec:evidence} into the columns of $A$ in the order given there and set
+\[
+ B=\begin{pmatrix}-12&104&-84\\32&-86&60\\-22&13&10\end{pmatrix},
+ \qquad g=(8,6,1)^{\mathsf T},\qquad d=(17,23,21).
+\]
+Direct multiplication gives $AB=164I$, $Ag=164\mathbf1$, $dg=295$ and $dB=(70,63,162)$. Given a violating profile $x$ of excess $\delta=dBx-164n>0$, choose a positive integer $q$ with $z=qg-Bx\ge0$ entrywise. This is possible since each entry of $g$ is positive. Combine
+164 copies of $x$ with the three profiles in multiplicities $z$.
+Then $164x+Az=164q\mathbf1$ and $164n+dz=295q-\delta$.
+Repeating this group gives $\rho\le(295q-\delta)/(164q)<295/164$. Thus one counterexample yields a better allocator. Width 24 is the first width beyond the reported exclusion search.
+
+\begin{question}[Successive pair batches]
+Start with $M$ units. Allow $j$ pair batches and one final triple
+batch, with arbitrary releases at the boundaries and each batch
+filled as far as the budget permits. Let $B_j(M)$ be the optimal
+width. Is
+\[
+             \sup_{j\ge1}\limsup_{M\to\infty}B_j(M)/M=\rho\,?
+\]
+\end{question}
+The first batch already gives $7/4$ in the limit by the survivor
+proof and the staged construction. Two batches force at least
+$482/275$. The improved lower estimate with three batches does
+not separate the true optima for two and three batches. Even the
+value for $j=2$ would test how much information the four-batch
+numerical test loses.
+
+\begin{question}[How many exceptions are necessary?]
+Among families of width $9M/5+O(1)$, what is the smallest possible asymptotic fraction of exceptional options per unit of budget?
+\end{question}
+More precisely, minimize $\limsup_{M\to\infty}|E|/M$ over sequences of families and their exception sets. Theorem~\ref{thm:exceptions} places this quantity in $[1/90,3/10]$. Requiring all exceptions to be units gives $[1/15,3/10]$. A sharper lower bound must account for the possibility that the cheapest obstructions for different request sizes use different blocks.
+
+\begin{question}[Release timing]
+Suppose arrivals are ordered by size and at most $\alpha M$ units may disappear during the pair stage, with earlier blocks held throughout the triple stage. Does the optimal lower limiting factor exceed $7/4$ for every $\alpha>0$?
+\end{question}
+For $0\le\alpha\le1$ put $R=\floor{\alpha M}$. The limit
+inferior and limit superior of the normalized optimal width lie
+in the interval
+\[
+ \left[\max\left\{\frac74,\frac{363+119\alpha}{275}\right\},
+       \min\left\{\frac74+\alpha,\frac{295}{164}\right\}\right].
+\]
+For the lower endpoint discard $M-R$ units before starting the
+four-batch test on the remaining $R$ units. The pair refills still
+reach load at least $M-1$, giving $275H\ge363M+119R-627$
+by~\cite[Section~6]{companion}. For the upper endpoint combine
+Section~\ref{sec:forecast} with~\eqref{eq:full}. The lower estimate
+is strictly above $7/4$ for $\alpha>473/476$.
+
+\begin{question}[Finite rounding]
+For which $M,p$ does $H_p(M)$ require the extra position in
+Theorem~\ref{thm:trade}?
+\end{question}
+For $p=0$ the answer is exactly $M=1,4$. Whenever $x$ in that
+theorem is integral and $M-30x\notin\{1,4\}$, the construction
+attains $L_p$. For the other budgets it may help to use one or
+two of the available cells outside a complete group of three.
+
+\begin{question}[A smaller description]
+Can one beat $9/5$ with a short explicit list of placement restrictions and a proof by hand?
+\end{question}
+Theorem~\ref{thm:trade} rules out changing just the proportions of the same cell and fixed lists under free choice. A new local profile or a rule coordinating different components could evade that obstruction. More specifically, can explicit forbidden sets replace the decision
+graphs at $295/164$ while keeping bounded update work? The payload
+saving over $9/5$ is just $1/820$ per unit of peak volume. For a
+finite pool the storage required to describe the policy can decide
+which construction uses less memory.

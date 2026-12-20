@@ -1,0 +1,28 @@
+L 5214 nodes, 889008 layouts, first unavailable volumes [6, 12, 14]
+A 696 nodes, 102241 layouts, first unavailable volumes [9, 8, 7]
+C 1400 nodes, 1657062 layouts, first unavailable volumes [12, 10, 8]
+D 2074 nodes, 543649 layouts, first unavailable volumes [10, 10, 9]
+E 3530 nodes, 3207381 layouts, first unavailable volumes [11, 11, 9]
+F 3224 nodes, 7063212 layouts, first unavailable volumes [13, 11, 8]
+T 5209 nodes, 24350613 layouts, first unavailable volumes [14, 13, 10]
+J 45825 nodes, 84374990 layouts, first unavailable volumes [13, 12, 13]
+One position extra only at [1, 3, 4, 8, 13, 14, 18, 19, 23, 28, 38, 43, 48, 53, 68, 73, 78, 98, 103, 128]
+Uniform additive saving 193 in units of 1/164
+Budget 33 width 57
+Budget 164 width 293
+Budget 197 width 352
+Budget 929 width 1669
+Budget 1000 width 1797
+Budget 10000 width 17986
+Budget 100000 width 179876
+Allocator smoke tests passed
+families 78305 items 925715 row types 4703
+verified 1286009 row updates and 673529969 scalar inequalities
+33 G(U) >= 119 |U| + (-11) H
+275 H >= 482 M - 627
+1537 accepted arcs. All switching charges verified.
+Both periodic test layouts are cycles.
+K proof verified on 12112 states and 195411 outer witnesses.
+598127 327758 29958 distinct inner comparisons
+Interval 1205241/687637 295/164 width 5193391/112772468 0.046051940620826
+Verified the integer identities for the all-width equivalence

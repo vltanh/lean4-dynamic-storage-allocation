@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.gz binary
+*.pdf binary
+*.dag linguist-generated=true
+research/five_batches/colors linguist-generated=true
+research/five_batches/potential linguist-generated=true
+research/five_batches/graph linguist-generated=true
+*.log linguist-generated=true

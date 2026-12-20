@@ -1,0 +1,117 @@
+\section{Provisioning a contiguous pool}\label{sec:systems}
+A small pool may be provisioned against every legal history, or measured on an observed trace. These answer different questions. We first compare worst-case requirements analytically. We then measure two first-fit implementations and the compact policy on the same histories.
+
+\subsection{A finite comparison with address-ordered first-fit}
+Let $\ff(M)$ denote the worst width required by the policy that always takes the lowest free start. This section makes no assertion of tightness or historical priority for the following witness.
+
+\begin{proposition}\label{prop:ff}
+Write $M=9u+v$, $0\le v\le8$. A fixed sequence of peak $M$ forces first-fit to use
+\[
+ W_{\ff}=M+4u+3\floor{\frac{M-\ceil{M/3}-2u}{3}}
+ \ \ge\ \frac{17M-38}{9}
+\]
+positions. In particular $\ff(54t)\ge102t$ for every positive integer $t$.
+\end{proposition}
+\begin{proof}
+Allocate $M$ units. By arrival order retain the first $v$, every second one of the next $6u$ starting with the second, and the last two in each group of three among the final $3u$. Under first-fit the $4u$ holes are isolated and the last position is occupied. Allocate $2u$ pairs. They all append and restore volume $M$.
+
+Keep every second pair, starting with the second. Among the original units retain only the last of every three in the final segment. The survivors have volume $3u$. Request $M-3u$ new units, which fill the empty prefix exactly. Keep its rightmost unit and every third unit to its left. There are now $\ceil{M/3}$ units and $u$ pairs. The prefix and original suffix both end in a live unit when nonempty, and the last pair, if present, is live. Every free gap has length at most two. All subsequent triples up to the budget must append, giving $W_{\ff}$. Truncating the arena below this high-water mark would preserve all first-fit decisions until the first failure.
+
+Rounding down the triple volume loses at most two. Also $\ceil{M/3}-2u=u+\ceil{v/3}\le M/9+20/9$. Combining gives the claim. All releases used only arrival order.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{.96pt}
+\begin{picture}(384,36)
+\color{black!12}\put(0,19){\rule{368.64pt}{13pt}}
+\color{accent}
+\multiput(8,19)(12,0){18}{\rule{3.65pt}{13pt}}
+\multiput(224,19)(16,0){6}{\rule{7.49pt}{13pt}}
+\multiput(312,19)(12,0){6}{\rule{10.85pt}{13pt}}
+\color{ink}
+\put(0,15){\line(1,0){214}}\put(216,15){\line(1,0){94}}\put(312,15){\line(1,0){72}}
+\put(0,1){\makebox(216,10){\small 18 units}}\put(216,1){\makebox(96,10){\small 6 pairs}}
+\put(312,1){\makebox(72,10){\small 6 triples}}
+\end{picture}
+\caption{First-fit with $M=54$ and 96 positions. Dark blocks are live. The first 78 positions contain 24 gaps of length two. The seventh triple fails with 48 positions free. A full replay needs 102 positions. Equation~\eqref{eq:compact} reserves 96 for all admissible traces.}\label{fig:ff}
+\end{figure}
+
+\paragraph{Charging for metadata.}
+The C implementation stores starts of each length in a 17-bit field in one 64-bit word per cell. Spare bits encode load and occupancy of the dedicated triple. One bitmap marks groups with a cell below load ten, another marks those with a free dedicated slot or a cell below nine. A summary word per bitmap locates the first nonempty word. A request inspects at most three cell loads and 27 forbidden sets. A release clears the start bit and updates the directories. The caller supplies storage, serializes access and releases whole blocks. No payload header is needed.
+
+On the measured 64-bit ABI, the control block, stored groups, directories and shared tables together use
+\[
+ C(M)=64+24q+16\ceil{q/64}+944\ \le\ 1024+97M/120
+\]
+bytes, where $q=\floor{(M-1)/30}$. The tables include 28 masks and 90 remainder masks. The two-level index supports up to 4,096 groups. For $256\le M\le122\,910$ and granules of $g\ge64$ bytes,
+\begin{equation}\label{eq:bytes}
+   g H_{\rm C}(M)+ C(M) < g W_{\ff}.
+\end{equation}
+Indeed $64(4M/45-38/9)>1024+97M/120$ for $M\ge266$. For $M=256,\ldots,265$ the differences $W_{\ff}-H_{\rm C}$ are $23,22,21,20,22,22,22,24,23,22$, each greater than $C(M)/64=19$.
+
+At $M=2,700$ with 64-byte granules, the pool requires $4,859\cdot64+3,176=314,152$ bytes. First-fit needs at least $326,400$ bytes of payload on the witness. Conversely, at $M=54$, charging all tables to one pool makes it 664 bytes larger than the witness payload. This comparison assigns zero metadata to first-fit. It excludes code, stack, synchronization, application handles and alignment padding for both policies.
+
+\subsection{Trace replay and an application experiment}
+We replayed eleven traces using a word-scanning first-fit, an indexed first-fit and the C pool. Both first-fit implementations consider cross-word starts. The indexed version records which bitmap words contain an eligible start for each size. Both returned identical addresses, and an independent byte-array replay checked the minimum widths. Only the constructed sequences exhausted first-fit at the C pool's reservation.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Positions} &\multicolumn{3}{c}{Median ns per event}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Trace & $M$ & FF minimum & C reserve & Scan & Index & C pool\\\midrule
+\loadrows timings.tex
+\bottomrule
+\end{tabular}
+\caption{Single-thread replay. FF minimum is specific to a trace. C reserve guarantees all traces at that peak. Timing includes both arrivals and releases, using known lengths at release.}\label{tab:timings}
+\end{table}
+
+FIFO and Random each make 50,000 allocations, filling to $M$ with sizes uniform over feasible sizes, then freeing oldest or uniformly random live blocks until volume is at most $90\%$ of $M$. Repeat and drain at the end. Each first-fit variant receives the larger of the two displayed widths for timing. The C pool uses its own reserve. A batch repeats a balanced trace to at least 300,000 events. We report the median of 15 batches after one warmup per policy, rotating execution order. Measurements include trace and handle access and exclude initialization, locks, payload access and I/O. We used logical CPU 3 of an AMD EPYC 9V74 virtual machine, Linux 6.18.64, GCC 14.2.0, \sm{-O3}, and a monotonic clock. The speed difference against scanning on large pools also appears with an indexed first-fit policy. This comparison provides no general latency advantage for the C pool.
+
+\paragraph{SQLite.}
+We installed a single-threaded allocator overlay through SQLite's memory-method interface~\cite{sqlite}. Requests through 192 bytes round up to 64, 128 or 192 bytes and cannot spill to another heap. Larger allocations use the original allocator. Resizing across classes allocates the new block before releasing the old one, so the live-volume budget covers both during copying. An initial calibration measured the small-object peak. We repeated each workload at that budget, checked query results, and verified zero live pool volume after shutdown. In deployment the peak would need an independent justification.
+
+The Table workload creates and indexes 4,096 in-memory rows, updates even keys and deletes them. Cache adds 2,048 preparations, executions and resets of point, count and range queries across 128 statement handles. Both are generated workloads on SQLite 3.46.1. With tracing disabled we ran 15 paired trials, alternating which configuration went first. Each process warmed up once and timed five open-to-close runs excluding library and pool initialization.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Workload & Small allocations & Stock, ms & Overlay, ms\\\midrule
+\loadrows sqlite.tex
+\bottomrule
+\end{tabular}\\[3pt]
+\footnotesize Median milliseconds per run with the interquartile range in brackets.
+\end{center}
+Both traces required only their peak under first-fit. Only ten allocations on each trace needed three granules. The table workload showed similar times. The prepared-statement workload was about 16\% slower with the overlay by ratio of medians. These results include changes in rounding and resize behavior. They do not justify replacing SQLite's ordinary allocator. Equation~\eqref{eq:bytes} instead addresses a dedicated pool that needs a hard space guarantee under the stated contract.
+
+\clearpage
+\section{Open questions}\label{sec:open}
+The staged result isolates two sources of fragmentation. Adding pairs to $\{1,3\}$ costs $1/12$ in the leading factor. Allowing a second choice of unit survivors during the pair stage costs at least another $3/1100$. Both costs arise on traces where an offline allocator needs only the peak. The remaining uncertainty for unrestricted order is about $0.04605$.
+
+\begin{question}[Unrestricted optimality]
+Does every feasible profile satisfy $70a+63b+162c\le164n$?
+\end{question}
+Theorem~\ref{thm:balance} makes a negative answer constructive. Width 24 is the first unexcluded width. An affirmative answer needs a bound that applies regardless of how the allocator coordinates distant parts of the arena. The universal inequality~\eqref{eq:dualweak} gives one point of comparison.
+
+\begin{question}[How many refills matter?]
+Let $B_j(M)$ be the least sufficient width for a full batch of units, $j$ full pair refills and a final full triple refill, allowing arbitrary releases at each boundary. Is
+$\sup_j\limsup_{M\to\infty}B_j(M)/M=\rho$?
+\end{question}
+Already $j=2$ changes the leading factor relative to $j=1$. The improvement in a lower bound at $j=3$ does not prove a strict separation between the two games. Even determining the exact value for $j=2$ would test whether the scalar obstruction in Section~\ref{sec:period} describes the true cost of a second refill.
+
+\begin{question}[How much earlier volume must disappear?]
+If at most $\alpha M$ units can be freed during the pair stage and no smaller blocks are freed during triples, what is the optimal limiting factor as a function of $\alpha$?
+\end{question}
+Write $R=\floor{\alpha M}$. In the four-batch strategy, start with $M$ units and immediately discard $M-R$ of them before applying~\eqref{eq:g}. At most $R$ units are then available for early release. The two pair refills still reach volume $M-1$ or more, so $275H\ge363M+119R-627$. Thus the $\liminf$ and $\limsup$ of the optimal width divided by $M$ lie in
+\[
+ \left[\max\left\{\frac74,\frac{363+119\alpha}{275}\right\},
+ \min\left\{\frac74+\alpha,\frac{295}{164}\right\}\right],
+ \qquad 0\le\alpha\le1,
+\]
+by Section~\ref{sec:forecast} and Theorem~\ref{thm:full}. The lower bound exceeds $7/4$ for $\alpha>473/476$. Does every positive fraction lead to an increase?
+
+\begin{question}[Policy size]
+Can the $295/164$ guarantee be realized by a small collection of explicit forbidden sets with bounded update work and substantially fewer stored data than the three decision graphs?
+\end{question}
+The leading-factor improvement over $9/5$ is only $1/820$. A compact description could matter more than that difference at realistic pool sizes. Any comparison should include external metadata and a release mechanism, as well as representative traces with substantial demand for all three sizes.
