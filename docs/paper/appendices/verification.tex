@@ -7,7 +7,7 @@ regional optimum the Lean lower bound assumes the local exclusions
 in the main paper.
 
 \paragraph{Main checks.}
-Run \sm{bash verify.sh} from the repository root on Linux with Python 3.10 or later, NumPy, a C11 compiler, POSIX threads, \sm{g++} with C++17, Bash, gzip and GNU coreutils. Leave assertions enabled. The manifest \sm{SHA256SUMS} binds the proof data and published PDFs. The checks are independent of the heuristic searches used to discover the inequalities.
+Run \sm{bash scripts/verify.sh} from the repository root on Linux with Python 3.10 or later, NumPy, a C11 compiler, POSIX threads, \sm{g++} with C++17, Bash, gzip and GNU coreutils. Leave assertions enabled. The manifest \sm{scripts/SHA256SUMS} binds the proof data and published PDFs. The checks are independent of the heuristic searches used to discover the inequalities.
 
 \begin{center}\small
 \begin{tabular}{@{}p{.30\linewidth}p{.65\linewidth}@{}}
@@ -37,9 +37,9 @@ Systems &
 The $G$ check verifies the row updates by componentwise comparisons. The nested check verifies an identity map into a seed for each graph color, then verifies each allowed labeled edge of every outer state. Different entries of a maximum may have different witnesses. A row always uses a single witness across all columns. Only the structure of the comparisons and their inequalities matter. The graph need not be a maximal graph of hard inputs. Neither lower bound relies on excluding any family of allocators by computer search.
 
 \paragraph{Regional exclusion.}
-The default run regenerates the candidate cases and checks the scope and coverage of the recorded exclusions. It does not recompute those exclusions. To recompute them, run \sm{python3 staged.py --replay} in the five-batch directory. The variants use the same descending deletion and insertion tests, with different initial restrictions and projections. For example, in a projection onto pairs and triples, delete all units from a reachable board before continuing. In the unit-only initial test, every subset of the starting units must survive a refill with pairs. Failure even of this necessary test excludes a profile. The \sm{tested} columns of the index allow an exclusion at a weaker profile to certify a stronger one.
+The default run regenerates the candidate cases and checks the scope and coverage of the recorded exclusions. To recompute them, run \verb|python3 staged.py --replay| in the five-batch directory. The variants use the same descending deletion and insertion tests, with different initial restrictions and projections. For example, in a projection onto pairs and triples, delete all units from a reachable board before continuing. In the unit-only initial test, every subset of the starting units must survive a refill with pairs. Failure even of this necessary test excludes a profile. The \sm{tested} columns of the index allow an exclusion at a weaker profile to certify a stronger one.
 
-Alternatively run \sm{bash verify.sh --regional} from the root. This recomputes the exclusions directly using the consolidated solver.
+Alternatively run \verb|bash scripts/verify.sh --regional| from the root. This recomputes the exclusions directly using the consolidated solver.
 The command also runs \sm{exact.py} to exclude the missing slacks
 and the complementary profiles at budget 19. In either version, representing a language by an acyclic graph permits exact unions, intersections and inverse insertions using full node identities. Downward closure removes a word unless every subboard remains. Termination follows because the set of physical boards is finite and the languages decrease. These searches have a substantially larger time and memory cost than checking a feasible policy.
 

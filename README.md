@@ -66,6 +66,8 @@ The [Python allocator](docs/allocator.md) realizes the regional formula. For $M=
 
 ## Prior work
 
+[Robson (1971)](https://doi.org/10.1145/321650.321658) proved that the optimal width divided by the budget converges when the allowed lengths are $1,\ldots,h$ for fixed $h$. For $h=3$, `Allocation.limit` gives an [independent proof using equal thresholds](ThreeSize/Limit.lean). `Allocation.alphabet` [extends convergence to arbitrary finite sets of positive lengths](ThreeSize/AlphabetLimit.lean).
+
 [Krogdahl (1973)](https://doi.org/10.1016/0020-0190%2873%2990025-2) determined the limit when each length divides the next. [Baeza-Yates (1987)](https://clei.org/proceedings_data/CLEI1987/Volumen%202/Por%20Articulo_OCR/CLEI%20XIII_1987_volumen%202_1122-1132_OCR.pdf#page=2) and [the journal paper (1990)](https://doi.org/10.1016/0306-4379%2890%2990024-J) conjectured the same equality for arbitrary lengths. The counterexample leaves the general numerical upper bound open. [Li, Leong and Quek (2004)](https://doi.org/10.1007/978-3-540-27798-9_37) report the interval $[5/3,23/12]$ for maximum size three. The [literature review](docs/prior-work.md) distinguishes peak volume from offline optimum and records what the allocator knows about departures.
 
 ## Verification
@@ -80,7 +82,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=Palomar/comparator.json
 ```
 
-Run `bash verify.sh` for the external certificates, paper tables and pool tests. Use `JOBS=3 bash verify.sh --regional` to include the regional games. [Verification guide](docs/verification.md) · [Comparator](Palomar/comparator.json) · [Metadata](Palomar/formalization.yaml)
+Run `bash scripts/verify.sh` for the external certificates, paper tables and pool tests. Use `JOBS=3 bash scripts/verify.sh --regional` to include the regional games. [Verification guide](docs/verification.md) · [Comparator](Palomar/comparator.json) · [Metadata](Palomar/formalization.yaml)
 
 ## Layout
 

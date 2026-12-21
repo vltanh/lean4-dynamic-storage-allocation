@@ -23,8 +23,8 @@ The [metadata](../Palomar/formalization.yaml) describes the precise scope of the
 Use Linux, NumPy, a C11 compiler with POSIX threads, g++ with C++17 support and gzip in addition to the tools above. Keep Python and C++ assertions enabled. These commands do not invoke Lean.
 
 ```sh
-bash verify.sh
-JOBS=3 bash verify.sh --regional
+bash scripts/verify.sh
+JOBS=3 bash scripts/verify.sh --regional
 ```
 
 The default run checks the unrestricted estimates and the regional case index. The regional option includes the full safety games. Omitting `JOBS` uses a single worker. Memory use grows with parallelism.
@@ -46,7 +46,7 @@ Section 5 of the [main paper](paper/main.pdf) proves the compact policy. The [sh
 | Does the unrestricted allocator survive arbitrary releases? | [check_upper.py](../research/five_batches/check_upper.py) | For every region, check the empty board, closure under all deletions and a safe insertion below each threshold. Check all finite tails and repeating groups. |
 | Is the remaining inequality necessary as well as sufficient? | [balance.py](../research/five_batches/balance.py) | The identities convert any feasible violation into a strict improvement. They do not assert the existence of a violation. |
 
-The gap recurrence for the four- and five-batch arguments is implemented by identical copies of `machine.py`. The main script checks that they agree. Each directory can therefore use ordinary local imports. The SHA-256 manifest covers the papers and data inputs. Search heuristics and recorded logs are unnecessary to check the unrestricted bounds.
+The [verification script](../scripts/verify.sh) compares the four-batch and five-batch copies of `machine.py` byte for byte. Each directory uses its local copy to compute the gap recurrence. The [SHA-256 manifest](../scripts/SHA256SUMS) covers the papers and data inputs. Search heuristics and recorded logs are unnecessary to check the unrestricted bounds.
 
 ## C implementation and case study
 

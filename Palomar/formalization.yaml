@@ -28,53 +28,74 @@ classification:
 
 sources:
   - title: Online storage allocation with three block sizes
-    type: original-proof
-    relationship: other
+    type: paper
+    relationship: formalizes
     location: docs/paper/main.pdf
     note: >-
-      Original results on threshold profiles, finite widths, placement
-      restrictions and counterexamples for finite sets of lengths.
-      The manuscript and the Lean library are in this repository.
+      For lengths 1, 2 and 3 the manuscript first presents the survivor
+      lower bound 7/4, the compact upper bound 9/5 and the counterexample
+      to Baeza-Yates's conjectured equality at 11/6. Section 8.1 gives
+      the companion's sharper upper bound 295/164. Question 1 characterizes
+      equality by a weighted inequality for all feasible profiles.
+      Section 9.1 extends convergence to arbitrary finite alphabets and
+      gives geometric counterexamples with an unbounded additive gap.
+      The manuscript first establishes the optimal factors 11/6 for fixed
+      lists and 23/12 for global alignment even with adaptive choices.
+      It determines exact widths for fixed lists, aligned lists and
+      mixtures with adaptive cells, and proves eventual periodicity of
+      the savings from adaptive alignment. For independent regions of
+      width at most 23, the proof of minimality assumes finite exclusions.
   - title: Successive refills and threshold policies
-    type: manuscript
-    relationship: background
+    type: paper
+    relationship: formalizes
     location: docs/paper/supporting_results.pdf
     note: >-
-      Finite language witnesses and balancing identities for the upper
-      bound. Its successive-refill lower bound is checked outside Lean.
+      The finite languages and remainder plans give the upper bound
+      164 N(M) + 193 ≤ 295 M for M ≥ 2 in Allocation.finite. The balancing
+      argument in Theorem 9 gives Allocation.balance and the criterion for
+      equality at 295/164 in Allocation.limit. Separate certificates
+      outside Lean establish the stronger successive-refill lower bound.
   - title: An estimate of the store size necessary for dynamic storage allocation
     authors: [J. M. Robson]
-    type: article
-    relationship: background
+    type: paper
+    relationship: independently-proves
     location: https://doi.org/10.1145/321650.321658
-    note: The game and fixed-size limit. The Lean proof uses subadditivity of equal thresholds.
+    note: >-
+      Robson (1971) proved that for lengths 1 through a fixed maximum h,
+      the ratio of minimum width to budget converges as the budget grows.
+      Allocation.limit independently proves the convergence claim for h = 3
+      by subadditivity of minimum widths for equal thresholds. The bounds
+      and equality criterion come from the manuscript and its companion.
+      Allocation.alphabet extends convergence to arbitrary finite alphabets
+      of positive lengths, including sets with gaps. Adding the width of
+      a fixed reserve arena to the minimum width gives a subadditive function.
   - title: Bounds for some functions concerning dynamic storage allocation
     authors: [J. M. Robson]
-    type: article
+    type: paper
     relationship: background
     location: https://doi.org/10.1145/321832.321846
     note: Common thresholds and composition of subarenas motivate the profile model.
   - title: A dynamic storage allocation problem
     authors: [Stein Krogdahl]
-    type: article
+    type: paper
     relationship: background
     location: https://doi.org/10.1016/0020-0190(73)90025-2
     note: The expression for divisible lengths is the subject of the generalization.
   - title: An algorithm for dynamic storage allocation and its application to B+-trees
     authors: [R. A. Baeza-Yates]
-    type: conference paper
+    type: paper
     relationship: background
     location: https://clei.org/proceedings_data/CLEI1987/Volumen%202/Por%20Articulo_OCR/CLEI%20XIII_1987_volumen%202_1122-1132_OCR.pdf#page=2
     note: The paragraph after Theorem 2.1 conjectures equality for general sets of lengths.
   - title: A dynamic storage allocation algorithm suitable for file structures
     authors: [R. A. Baeza-Yates]
-    type: article
+    type: paper
     relationship: background
     location: https://doi.org/10.1016/0306-4379(90)90024-J
     note: Section 2 gives the conjecture and an aligned allocation rule.
   - title: New approximation algorithms for some dynamic storage allocation problems
     authors: [S. C. Li, H. W. Leong, S. K. Quek]
-    type: conference paper
+    type: paper
     relationship: background
     location: https://doi.org/10.1007/978-3-540-27798-9_37
     note: Theorem 3 reports the interval from 5/3 to 23/12 for the online problem.
@@ -86,9 +107,10 @@ status:
     are the allowed slacks for feasible profiles of width at most 23 and
     the exclusion of complementary profiles at total width 32 and budget 19.
     The finite safety games checking these hypotheses run outside Lean.
-    The regional construction, unrestricted interval and equality criterion,
-    geometric counterexamples, cell and list theorems, alignment bounds and
-    mixed optimum are unconditional. The unrestricted optimum is open.
+    The convergence results, unrestricted interval and equality criterion,
+    geometric counterexamples, cell and list theorems, alignment bounds,
+    mixed optimum and regional construction are unconditional. The
+    unrestricted optimum is open.
     The ordered-stage upper bound, offline and forecast comparisons, stronger
     successive-refill lower bounds, weighted extension, implementation
     measurements and historical comparisons are outside the formal statements.
@@ -128,8 +150,10 @@ fidelity:
     theorem gives the unrestricted lower factor 7/4. The larger lower
     factor in the abstract uses separate refill certificates. Regional
     minimality takes the finite exclusions as hypotheses. Scaling gives
-    pointwise width bounds. Subadditivity with an additive constant gives
-    the general finite-alphabet limit. Historical results are context only.
+    pointwise width bounds. For Robson's convergence result at maximum
+    length 3, Lean compares N(M) with the minimum equal-threshold width
+    D(M) using N(M) ≤ D(M) ≤ N(M) + 3. Section 4 of the manuscript uses
+    D(M - 2) ≤ N(M) ≤ D(M) for M ≥ 3.
 
 review:
   status: agent-reviewed
@@ -144,11 +168,13 @@ review:
 alignment:
   namespace: Allocation
   statements:
-    - source: "Section 4 and Question 1"
+    - source: "Robson (1971), manuscript Sections 4 and 8.1, Question 1 and companion Theorem 9"
       lean: Allocation.limit
       module: Palomar.Solution
       status: proved
-      note: Existence, bounds and the criterion for equality at 295/164.
+      note: >-
+        Robson's convergence claim for lengths 1, 2 and 3, the bounds
+        7/4 ≤ ρ ≤ 295/164 < 11/6 and the profile criterion for ρ = 295/164.
     - source: "Theorem 9.1"
       lean: Allocation.geometric
       module: Palomar.Solution
@@ -159,11 +185,14 @@ alignment:
       module: Palomar.Solution
       status: proved
       note: Spacing 180 separates the prediction by at least j/60.
-    - source: "Section 9.1"
+    - source: "Manuscript Section 9.1, extending Robson (1971)"
       lean: Allocation.alphabet
       module: Palomar.Solution
       status: proved
-      note: Minimum widths and convergence for every finite alphabet of positive lengths.
+      note: >-
+        For any finite alphabet B of positive lengths, the minimum width
+        N_B(M) exists at each budget M. If K is the sum of the lengths,
+        then N_B(M) + N_B(2K) is subadditive in M, so N_B(M)/M converges.
     - source: "Theorem 9.1"
       lean: Allocation.unbounded
       module: Palomar.Solution

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Default checks validate the unrestricted estimates. Full regional search is opt-in.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 if [[ "$#" -gt 1 || ( "$#" = 1 && "$1" != "--regional" ) ]]; then
-  echo "Usage: bash verify.sh [--regional]" >&2
+  echo "Usage: bash scripts/verify.sh [--regional]" >&2
   exit 2
 fi
 python3 -c 'import sys, numpy; assert sys.version_info >= (3,10); print("Python", sys.version.split()[0], "NumPy", numpy.__version__)'

@@ -110,7 +110,7 @@ Workload & Small allocations & Stock, ms & Overlay, ms\\\midrule
 On both recorded traces first-fit used only the peak. The overlay was about $16\%$ slower on Cache by ratio of medians. The two workloads do not establish a general throughput gain. The practical reason to consider this policy is a dedicated pool with a defensible peak budget that must serve every admissible history.
 
 \paragraph{Reproducibility.}
-The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation}{project repository} includes the sources, the companion report and executable checks. The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation/tree/2b8bfb662d48b799d610f206f4c8a5a41e88d69d}{archived revision} fixes the underlying certificates and measurements. The default command \sm{bash verify.sh} checks both endpoints of~\eqref{eq:assisted}. Only the assertion of regional optimality needs a separate exclusion search. No measurements enter any space bound expressed in positions.
+The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation}{project repository} includes the sources, the companion report and executable checks. The \href{https://github.com/vltanh/lean4-dynamic-storage-allocation/tree/2b8bfb662d48b799d610f206f4c8a5a41e88d69d}{archived revision} fixes the underlying certificates and measurements. Run \sm{bash scripts/verify.sh} from the repository root to check both endpoints of~\eqref{eq:assisted}. Only the assertion of regional optimality needs a separate exclusion search. No measurements enter any space bound expressed in positions.
 
 \input{sections/sharp}
 

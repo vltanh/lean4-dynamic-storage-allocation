@@ -14,7 +14,7 @@ do
 done
 ```
 
-Without latexmk, run `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build main.tex` until references settle. Substitute the other filenames as needed. The [checksum manifest](../../SHA256SUMS) covers the distributed PDFs. TeX distribution versions can affect the PDF bytes.
+Without latexmk, run `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build main.tex` until references settle. Substitute the other filenames as needed. The [checksum manifest](../../scripts/SHA256SUMS) covers the distributed PDFs. TeX distribution versions can affect the PDF bytes.
 
 ## Reading the source
 
